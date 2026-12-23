@@ -3,7 +3,7 @@
 A fully offline Android voice mangler. Record, process, save — no network, no upload, no account.
 This is a project I developed myself; the whole codebase is hand-written, with no third-party audio framework and no cloud service.
 
-- Version: v2.6 (versionCode 17)
+- Version: v2.7 (versionCode 18)
 - Package: `com.gaisound.voicefx`
 - Requires: Android 7.0+
 - Language: follows the system, Chinese / English only (hard-coded strings, no translation API)
@@ -62,9 +62,19 @@ Open it from the "Bytes" button in the processor. Here you edit bytes, not param
 
 ---
 
-## 5. Key lock (upgraded in v2.5 / v2.6)
+## 5. Key lock (v2.5–v2.7)
 
 Two modes at the bottom of the workshop:
+
+**0. Two protection levels** (new in v2.7, one tap in the dialog)
+
+- **Normal**: the standard container — the key stream or AES covers the whole file. Fast, opens on any phone.
+- **Advanced**: no more pretending; it goes straight at the bytes —
+  - a key-derived **permutation** scrambles every single byte, so the sample order is gone and the rhythm is gone with it;
+  - then a stream cipher or AES-256-CTR layers on top, so it reads as pure noise;
+  - **8 key slots with only 1 real and 7 random decoys**, plus fake `VFXLOCK1` / `VFXLOCK2` / `RIFF` / `vfxL` headers and fake `key: / hint: / pin: / pass:` strings to bait anyone guessing keys or unpacking by hand;
+  - the original name, hint and length are sealed in the innermost layer, so only this app's decoder can reapply the same permutation and give the rhythm back;
+  - **no corruption, guaranteed**: fully reversible at byte level and byte-identical after unlocking. Right after locking it self-checks by decrypting once; if the result isn't identical it aborts and writes nothing.
 
 **1. Whole-file lock (any format)**
 - File name, extension, key, hint and cipher are all yours to set.
@@ -73,7 +83,7 @@ Two modes at the bottom of the workshop:
 - The hint is stored in plain text and shown on unlock, in case you forget.
 - No plaintext key is kept, only an 8-byte tag; a wrong key is reported as "wrong key" without damaging anything.
 
-**2. Lock in place (WAV only)**
+**2. Lock in place (WAV only, normal level)**
 - The header stays valid and only the `data` chunk is encrypted, so other players still play it — as pure noise. A `vfxL` chunk at the end holds the lock and only the right key reopens it.
 - Verify it yourself: play the file in any system player, you should hear static.
 
@@ -123,6 +133,7 @@ Tap Reset in the top bar, or apply a gentler preset. The original file was never
 | v2.4 | 7 views, 8/16/32 bytes per row, structure map, key lock |
 | v2.5 | Lock any format with any extension, custom file names, AES-256, hints |
 | v2.6 | Chinese/English following the system; `.vfxlock` unlocks from the work folder |
+| v2.7 | Two lock levels: normal / **advanced (decoy slots + byte permutation + post-lock self-check)**, fully lossless |
 
 ---
 
