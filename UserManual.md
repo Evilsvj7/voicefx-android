@@ -1,47 +1,67 @@
 # VoiceFX · User Manual
 
-A fully offline Android voice mangler. Record, process, save — no network, no upload, no account.
-This is a project I developed myself; the whole codebase is hand-written, with no third-party audio framework and no cloud service.
+I built this thing myself. The idea was simple: your phone already has a microphone, a decoder and plenty of horsepower — so why does changing your voice still require uploading it to somebody's server and paying for a subscription? So this app never touches the network. Your recordings, the videos you import, the files it writes — all of it stays on your phone.
 
-- Version: v2.7 (versionCode 18)
+The code is hand-written, no third-party audio framework, no cloud service. If you don't believe me, the source is in this repository.
+
+- Version: v2.8 (versionCode 19)
 - Package: `com.gaisound.voicefx`
 - Requires: Android 7.0+
 - Language: follows the system, Chinese / English only (hard-coded strings, no translation API)
 
 ---
 
-## 1. What it is
+## 1. What this actually is
 
-Not a one-tap voice changer, but a complete chain:
+Most "voice changers" hand you a handful of fixed switches — chipmunk, monster, robot — one tap and done. That's not what I wanted.
+
+I wanted to take the sound apart, lay it out flat, and let you decide which part to bend:
 
 ```
-Record / Import → Processor (112 parameters, 23 presets) → export 6 formats → Byte Workshop → Key lock
+Record / Import (audio or video) → Processor (112 parameters, 23 presets) → export 6 formats → Byte Workshop (edit raw bytes) → Key lock
 ```
 
-The processor shapes legitimate sound; the byte workshop rips the physical structure apart. They feed each other: bytes decoded in the workshop can go back to the processor, and WAVs exported there can be torn apart again.
+The processor shapes something that still sounds like a voice. The byte workshop rips the physical structure apart and doesn't care whether it sounds human at all. The two feed each other: bytes decoded in the workshop go back to the processor, WAVs exported there get torn apart again.
 
 ---
 
 ## 2. First run
 
 1. Tap Record, grant microphone access, start talking (up to 5 minutes, tap again to stop).
-2. The take opens in the processor; the top bar has Reset at any time.
+2. The take opens in the processor; Reset is in the top bar whenever you want it.
 3. To keep a file, tap Save → pick format / sample rate / channels → name it → save.
-4. Everything this app creates lands in the work folder (default `/Internal storage/修改声音`), visible and re-editable from "Work folder ›".
+4. Everything the app creates lands in the work folder (default `/Internal storage/修改声音`), visible and re-editable from "Work folder ›".
 
-Don't want to record? "Import audio" takes any audio file; the original is never touched and the output is named `name_edited`.
+Don't feel like recording? Skip ahead — the next section is for people who already have a file.
 
 ---
 
-## 3. Processor: using 112 parameters
+## 3. Bringing things in: audio, and now video (new in v2.8)
 
-Parameters sit on 18 pages, switch by tapping the tabs — no endless scrolling:
+The "Import audio / video" button on the main screen opens the system file picker. It used to accept audio only; now video comes in too.
+
+**Why was video blocked before?** Honestly, because of a safety lock I set too tight: imports only matched the audio family of extensions, everything else got turned away so nothing could break. But the truth is, half the sounds worth playing with sit inside videos — a concert clip, a line from a film, something you shot yourself. Those common extensions (`.mp4` `.mov` `.mkv` `.avi` `.3gp` `.webm` `.flv` and friends) simply couldn't get in. That's what changed.
+
+**What happens to a video?** No transcoding, no copying the whole thing around. The system extractor skips the video track, finds the audio track, and hands it to the system decoder as plain PCM — the video gets stripped down to sound, and the picture is thrown away.
+
+- **5 minutes at most**: anything longer, only the first 5 minutes are read. That's deliberate — decoding a two-hour video makes you think the phone has died.
+- **Straight into the processor**: no second tap needed. When decoding finishes it opens the processor and tells you the audio track was pulled out, or that only the first 5 minutes were taken.
+- **The original is untouched**: import copies it into the cache to read, and the output is saved as `name_edited`.
+- A video with no audio track (a silent screen recording, say) tells you "this file has no audio" instead of handing you an empty file.
+
+Audio and video files in the work folder open straight into editing, and `.vfxlock` files open straight into the workshop.
+
+---
+
+## 4. Processor: using 112 parameters
+
+Parameters sit on 18 pages — swipe or tap a tab, no endless scrolling:
 
 Basic / Destroy / Electronic / Frequency / Timbre / Space / Chorus / Flanger / Harmony / Rhythm / Vocal / Noise / Tear / Extreme / Spectral / Time / Dynamics / Weird
 
-- **Torture level** at the top scales everything up or down at once.
-- **23 presets**, from "Destroy This Audio" (whole clip becomes noise) to "Double Voice": apply one, then tweak.
-- **🎲 Random one**: roll a random set of parameters.
+- **Torture level** on top scales every parameter up or down at once. Can't be bothered to tune? Drag that.
+- **23 presets**, from "Destroy This Audio" (the whole clip becomes noise) to "Double Voice". Apply one, then tweak.
+- **🎲 Random one**: roll a random set of parameters and hope for the best.
 - **▶ Preview**: listen while adjusting.
 - **Script**: my own sound-instruction interpreter (not Python, cannot run arbitrary code). One instruction per line, it only changes sound parameters — no file access, no network.
 
@@ -49,70 +69,67 @@ Six export formats: WAV 16bit / 24bit / 32bit float / 8bit, raw PCM, M4A. Seven 
 
 ---
 
-## 4. Byte Workshop (since v2.3)
+## 5. Byte Workshop (since v2.3)
 
-Open it from the "Bytes" button in the processor. Here you edit bytes, not parameters.
+Open it from the "Bytes" button in the processor. Here you edit bytes, not parameters — the processor is makeup, this is surgery on the bones.
 
-- **Container detection**: WAV / MP3 / M4A / OGG / FLAC / raw, each with a note about what breaks if you edit it.
-- **7 views**: hex, decimal, binary, octal, characters, int16 samples, structure map (every WAV field with offset, length and current value).
+- **Container detection**: WAV / MP3 / M4A / OGG / FLAC / raw, each with a note about what breaks if you touch it.
+- **7 views**: hex, decimal, binary, octal, characters, int16 samples, structure map (every WAV field with its offset, length and current value).
 - **8 / 16 / 32 bytes per row**, and offsets accept `0x2C`, `44` or `2C`.
-- **18 byte tricks**: total destruction, destroy header, zero data, fill FF, invert bits, reverse data, shuffle samples, drop samples, duplicate samples, dither, fake sample rate, fake channels, fake bit depth, erase second half, swap halves, collapse amplitude, overstate / understate data length. One strength slider controls how much.
+- **18 byte tricks**: total destruction, destroy header, zero the data, fill FF, invert bits, reverse data, shuffle samples, drop samples, duplicate samples, dither, fake sample rate, fake channels, fake bit depth, erase the second half, swap halves, collapse amplitude, overstate / understate the data length. One strength slider controls how far it goes.
 - **Hand edit**: enter an offset plus hex bytes, e.g. `FF 7F` for the positive peak.
 - **The original is never overwritten**: every change is saved as `name_binary.ext`.
 
 ---
 
-## 5. Key lock (v2.5–v2.7)
+## 6. Key lock (v2.5–v2.7)
 
-Two modes at the bottom of the workshop:
+The lock area sits at the bottom of the workshop, with two protection levels you switch in one tap:
 
-**0. Two protection levels** (new in v2.7, one tap in the dialog)
+**Normal**: the old standard container — the key stream or AES covers the whole file. Fast, opens on any phone.
 
-- **Normal**: the standard container — the key stream or AES covers the whole file. Fast, opens on any phone.
-- **Advanced**: no more pretending; it goes straight at the bytes —
-  - a key-derived **permutation** scrambles every single byte, so the sample order is gone and the rhythm is gone with it;
-  - then a stream cipher or AES-256-CTR layers on top, so it reads as pure noise;
-  - **8 key slots with only 1 real and 7 random decoys**, plus fake `VFXLOCK1` / `VFXLOCK2` / `RIFF` / `vfxL` headers and fake `key: / hint: / pin: / pass:` strings to bait anyone guessing keys or unpacking by hand;
-  - the original name, hint and length are sealed in the innermost layer, so only this app's decoder can reapply the same permutation and give the rhythm back;
-  - **no corruption, guaranteed**: fully reversible at byte level and byte-identical after unlocking. Right after locking it self-checks by decrypting once; if the result isn't identical it aborts and writes nothing.
+**Advanced**: no more pretending, it goes straight at the bytes —
+- a key-derived **permutation** scrambles every single byte, so the sample order is gone and the rhythm goes with it;
+- then a stream cipher or AES-256-CTR layers on top, and it reads as pure noise;
+- **8 key slots with only 1 real and 7 random decoys**, plus fake `VFXLOCK1` / `VFXLOCK2` / `RIFF` / `vfxL` headers and fake `key: / hint: / pin: / pass:` strings to bait anyone guessing keys or unpacking by hand;
+- the original name, hint and length are sealed in the innermost layer, so only this app's decoder can reapply the same permutation and give the rhythm back;
+- **no corruption, guaranteed**: fully reversible at the byte level and byte-identical after unlocking. It self-checks right after locking; if the result isn't identical it aborts and writes nothing.
 
-**1. Whole-file lock (any format)**
-- File name, extension, key, hint and cipher are all yours to set.
-- Any extension works: `.vfxlock`, `.bin`, `.dat`, `.png`. The original name is stored inside and restored on unlock.
-- Two ciphers: stream (fast) or AES-256-CTR (standard).
-- The hint is stored in plain text and shown on unlock, in case you forget.
-- No plaintext key is kept, only an 8-byte tag; a wrong key is reported as "wrong key" without damaging anything.
+Two more you'll probably use:
 
-**2. Lock in place (WAV only, normal level)**
-- The header stays valid and only the `data` chunk is encrypted, so other players still play it — as pure noise. A `vfxL` chunk at the end holds the lock and only the right key reopens it.
-- Verify it yourself: play the file in any system player, you should hear static.
-
-`.vfxlock` files in the work folder open straight into the workshop, no import step.
+- **Whole-file lock**: file name, extension, key, hint and cipher are all yours to set. Any extension works (`.vfxlock` `.bin` `.dat` `.png`), the original name is stored inside and restored on unlock. No plaintext key is kept, only an 8-byte tag — a wrong key is reported as wrong without damaging anything.
+- **Lock in place, WAV only** (normal level): the header stays valid and only the `data` chunk is encrypted, so other players still play it — as pure static. A `vfxL` chunk at the end holds the lock and only the right key reopens it. Want to verify? Play it in any system player.
 
 ---
 
-## 6. Work folder and safety
+## 7. Work folder and safety
 
 - Default `/Internal storage/修改声音`, changeable (sub/folders allowed).
 - **Only files it created are modified**: photos, documents and other apps' audio are listed as read-only and never deleted, overwritten or rewritten.
-- The storage root, `/Android` and shared system folders (DCIM, Downloads, Ringtones…) are rejected as work folders.
-- No network permission is needed; audio never leaves the phone.
+- The storage root, `/Android` and shared system folders (DCIM, Downloads, Ringtones…) are rejected as work folders — those are full of other people's files.
+- No network permission is needed at all; audio never leaves the phone.
 
 ---
 
-## 7. Language
+## 8. Language
 
-The UI follows the system language: Chinese for Chinese systems, English for everything else. There is no language switch — two hard-coded sets of strings, no translation API, no network.
+The UI follows the system language: Chinese for Chinese systems, English for everything else. There's no language switch and no need for one — two hard-coded sets of strings, no network, no translation API. Which also means the UI never turns English because someone's translation service went down.
 
 ---
 
-## 8. FAQ
+## 9. FAQ
 
 **Why can't I see exported files in the gallery?**
 Audio doesn't go to the gallery. Check "Work folder" or browse `/Internal storage/修改声音`.
 
+**Why only 5 minutes from a video?**
+Decoding a whole long video is slow and memory-hungry; five minutes is plenty for a round of effects. If you need a longer chunk, trim it first and import that.
+
+**Where did the picture go?**
+Thrown away. This app only cares about sound — it reads the audio track and nothing else, and the video frame data is never stored.
+
 **I forgot the key.**
-Then it's gone for good. Only a verification tag is stored, never the key — otherwise the lock would be pointless.
+Then it's gone for good. Only a verification tag is kept, never the key — otherwise the lock would be pointless.
 
 **Why did editing an MP3 break the whole file?**
 MP3 is a chain of frames with no single header. For stability, export a 16-bit WAV from the processor first, then play in the workshop.
@@ -122,22 +139,41 @@ Tap Reset in the top bar, or apply a gentler preset. The original file was never
 
 ---
 
-## 9. Changelog
+## 10. Changelog
 
 | Version | Highlights |
 | --- | --- |
 | v1.0–1.3 | Recording, processor, 22 presets / 50 parameters, import, early script console |
-| v2.1 | Dropped the unreliable salvage feature, added 6 export formats and 7 sample rates |
-| v2.2 | Parameters 50 → 112, new "Destroy This Audio" preset, many more instructions |
+| v2.1 | 6 export formats and 7 sample rates, a round of dead UI entry points cleared out |
+| v2.2 | Parameters 50 → 112, new "Destroy This Audio" preset, many more script instructions |
 | v2.3 | Byte Workshop: container detection, 18 byte tricks, hand editing |
 | v2.4 | 7 views, 8/16/32 bytes per row, structure map, key lock |
 | v2.5 | Lock any format with any extension, custom file names, AES-256, hints |
 | v2.6 | Chinese/English following the system; `.vfxlock` unlocks from the work folder |
 | v2.7 | Two lock levels: normal / **advanced (decoy slots + byte permutation + post-lock self-check)**, fully lossless |
+| v2.8 | **Video files can be imported directly** — audio track only, 5 minutes max, opens in the processor when done; the importer now accepts common video extensions |
 
 ---
 
-## 10. License
+## 11. What's in this version, and what the app does overall
+
+**v2.8 does one thing: it lets video in.** Imports used to match audio extensions only, so `.mp4` `.mov` `.mkv` `.avi` `.3gp` `.webm` `.flv` — the videos everyone actually has — were all turned away. That lock was too tight. Now it's open: drop a video in, the system decoder pulls the audio track out as plain sound, the picture is discarded, at most 5 minutes are read, and the processor opens by itself once it's done, telling you how much was taken. The original video is never touched.
+
+**The whole app, one line each:**
+
+- **Record**: up to 5 minutes, straight into the processor when you stop.
+- **Import**: audio and video (v2.8); video yields its audio track only, 5-minute cap.
+- **Processor**: 112 parameters across 18 pages, 23 presets, a "torture level" master slider, random roll, live preview.
+- **Script console**: my own instruction interpreter — one line per instruction, changes sound only, no network, no file access.
+- **Export**: 6 formats, 7 sample rates, mono/stereo, custom file name and extension.
+- **Byte Workshop**: container detection, 7 views, 18 byte tricks, hand editing, original never overwritten.
+- **Key lock**: normal / advanced; advanced does byte permutation + decoy slots + post-lock self-check, locks hard and still unlocks losslessly.
+- **Work folder**: only touches files it created; fully offline, no network permission.
+- **Bilingual**: follows the system language, two hand-written string sets.
+
+---
+
+## 12. License
 
 The source is public: change it, build it, share it with friends.
 **One rule: the package name `com.gaisound.voicefx` must not be changed.** Details in `说明.md`.
