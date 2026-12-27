@@ -4,7 +4,7 @@ I built this thing myself. The idea was simple: your phone already has a microph
 
 The code is hand-written, no third-party audio framework, no cloud service. If you don't believe me, the source is in this repository.
 
-- Version: v2.9 (versionCode 20)
+- Version: v3.0 (versionCode 21)
 - Package: `com.gaisound.voicefx`
 - Requires: Android 7.0+
 - Language: follows the system, Chinese / English only (hard-coded strings, no translation API)
@@ -71,6 +71,18 @@ Basic / Destroy / Electronic / Frequency / Timbre / Space / Chorus / Flanger / H
 - **🎲 Random one**: roll a random set of parameters and hope for the best.
 - **▶ Preview**: listen while adjusting.
 - **Script**: my own sound-instruction interpreter (not Python, cannot run arbitrary code). One instruction per line, it only changes sound parameters — no file access, no network.
+
+**Preview: drag anywhere, listen from there (v3.0)**
+
+- There's a **seek bar** under the waveform now. Drag it to 00:29 and playback starts at 29 seconds — no more tapping Preview and waiting for it to start over.
+- Dragging **while it's playing** jumps straight to the new spot, no stop-and-retap.
+- The processed result is **cached**: change nothing and scrubbing/replaying is instant; change a parameter and it recomputes once (shows "处理中…").
+- The label on the right shows `current / total`, and a white playhead line rides along the waveform.
+- Preview now plays the **whole clip** (it used to play only the first few dozen seconds), so you can actually judge the damage.
+
+**Why the waveform used to look like a brick wall (also fixed in v3.0)**
+
+Bar heights were "peak × 1.6, clamped to 1", so any loud, already-clipped track pinned every peak at full scale and the whole thing turned into one purple block — no beats, no gaps. It now uses **RMS (perceived loudness)** per column, mapped relatively so the loudest column is 0 dB and the scale reaches 45 dB down. Beats, gaps and fades are visible again.
 
 Six export formats: WAV 16bit / 24bit / 32bit float / 8bit, raw PCM, M4A. Seven sample rates, mono or stereo.
 
@@ -160,6 +172,7 @@ Tap Reset in the top bar, or apply a gentler preset. The original file was never
 | v2.7 | Two lock levels: normal / **advanced (decoy slots + byte permutation + post-lock self-check)**, fully lossless |
 | v2.8 | **Video files can be imported directly** — audio track only, 5 minutes max, opens in the processor when done; the importer now accepts common video extensions |
 | v2.9 | Import is wide open: the picker no longer filters by type, and MT Manager / the gallery / any app can send files in via Open with or Share; decoding now reads the Uri directly, so big videos are never copied first |
+| v3.0 | **Preview seek bar**: drag anywhere and listen from there, jumping live while playing; preview covers the whole clip and is cached; waveform switched to RMS + relative dB so loud tracks no longer look like a brick wall |
 
 ---
 
@@ -171,7 +184,7 @@ Tap Reset in the top bar, or apply a gentler preset. The original file was never
 
 - **Record**: up to 5 minutes, straight into the processor when you stop.
 - **Import**: audio and video (v2.8); video yields its audio track only, 5-minute cap; no type filter in the picker, and MT Manager / the gallery can push files in via Open with / Share (v2.9).
-- **Processor**: 112 parameters across 18 pages, 23 presets, a "torture level" master slider, random roll, live preview.
+- **Processor**: 112 parameters across 18 pages, 23 presets, a "torture level" master slider, random roll, live preview with a seek bar (drag anywhere, v3.0).
 - **Script console**: my own instruction interpreter — one line per instruction, changes sound only, no network, no file access.
 - **Export**: 6 formats, 7 sample rates, mono/stereo, custom file name and extension.
 - **Byte Workshop**: container detection, 7 views, 18 byte tricks, hand editing, original never overwritten.
