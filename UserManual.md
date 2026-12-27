@@ -4,7 +4,7 @@ I built this thing myself. The idea was simple: your phone already has a microph
 
 The code is hand-written, no third-party audio framework, no cloud service. If you don't believe me, the source is in this repository.
 
-- Version: v2.8 (versionCode 19)
+- Version: v2.9 (versionCode 20)
 - Package: `com.gaisound.voicefx`
 - Requires: Android 7.0+
 - Language: follows the system, Chinese / English only (hard-coded strings, no translation API)
@@ -42,9 +42,16 @@ The "Import audio / video" button on the main screen opens the system file picke
 
 **Why was video blocked before?** Honestly, because of a safety lock I set too tight: imports only matched the audio family of extensions, everything else got turned away so nothing could break. But the truth is, half the sounds worth playing with sit inside videos — a concert clip, a line from a film, something you shot yourself. Those common extensions (`.mp4` `.mov` `.mkv` `.avi` `.3gp` `.webm` `.flv` and friends) simply couldn't get in. That's what changed.
 
+**Three ways to get a file in, pick whichever is closest:**
+
+1. "Import audio / video" on the main screen — the system picker, and it **no longer filters by type**, so every file shows up. MT Manager, any file manager and the stock Files app can now actually find your videos. The old MIME filter meant each app did its own thing and videos silently vanished from the list.
+2. In **MT Manager** (or any file manager): long-press a file → Open with → VoiceFX. Unknown extensions (MT reports them as `application/octet-stream`) are accepted too — it's not picky.
+3. From the **gallery / album / WeChat**: Share → VoiceFX. A shared video goes straight through the audio-track path.
+
 **What happens to a video?** No transcoding, no copying the whole thing around. The system extractor skips the video track, finds the audio track, and hands it to the system decoder as plain PCM — the video gets stripped down to sound, and the picture is thrown away.
 
 - **5 minutes at most**: anything longer, only the first 5 minutes are read. That's deliberate — decoding a two-hour video makes you think the phone has died.
+- **Not copied first**: even a huge original is read straight through the file handle, so nothing has to be duplicated before decoding.
 - **Straight into the processor**: no second tap needed. When decoding finishes it opens the processor and tells you the audio track was pulled out, or that only the first 5 minutes were taken.
 - **The original is untouched**: import copies it into the cache to read, and the output is saved as `name_edited`.
 - A video with no audio track (a silent screen recording, say) tells you "this file has no audio" instead of handing you an empty file.
@@ -152,6 +159,7 @@ Tap Reset in the top bar, or apply a gentler preset. The original file was never
 | v2.6 | Chinese/English following the system; `.vfxlock` unlocks from the work folder |
 | v2.7 | Two lock levels: normal / **advanced (decoy slots + byte permutation + post-lock self-check)**, fully lossless |
 | v2.8 | **Video files can be imported directly** — audio track only, 5 minutes max, opens in the processor when done; the importer now accepts common video extensions |
+| v2.9 | Import is wide open: the picker no longer filters by type, and MT Manager / the gallery / any app can send files in via Open with or Share; decoding now reads the Uri directly, so big videos are never copied first |
 
 ---
 
@@ -162,7 +170,7 @@ Tap Reset in the top bar, or apply a gentler preset. The original file was never
 **The whole app, one line each:**
 
 - **Record**: up to 5 minutes, straight into the processor when you stop.
-- **Import**: audio and video (v2.8); video yields its audio track only, 5-minute cap.
+- **Import**: audio and video (v2.8); video yields its audio track only, 5-minute cap; no type filter in the picker, and MT Manager / the gallery can push files in via Open with / Share (v2.9).
 - **Processor**: 112 parameters across 18 pages, 23 presets, a "torture level" master slider, random roll, live preview.
 - **Script console**: my own instruction interpreter — one line per instruction, changes sound only, no network, no file access.
 - **Export**: 6 formats, 7 sample rates, mono/stereo, custom file name and extension.
