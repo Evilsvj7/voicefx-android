@@ -4,7 +4,7 @@ I built this thing myself. The idea was simple: your phone already has a microph
 
 The code is hand-written, no third-party audio framework, no cloud service. If you don't believe me, the source is in this repository.
 
-- Version: v3.0 (versionCode 21)
+- Version: v3.1 (versionCode 22)
 - Package: `com.gaisound.voicefx`
 - Requires: Android 7.0+
 - Language: follows the system, Chinese / English only (hard-coded strings, no translation API)
@@ -36,7 +36,25 @@ Don't feel like recording? Skip ahead — the next section is for people who alr
 
 ---
 
-## 3. Bringing things in: audio, and now video (new in v2.8)
+## 3. The tutorial (v3.1)
+
+The first time you open the app, a nine-screen tutorial plays by itself:
+
+1. What this thing does
+2. Getting sound in (record / import / Open with / Share)
+3. The processor's 18 pages and the jump chips
+4. **Hands-on**: drag a slider
+5. **Hands-on**: drag the preview seek bar, and play a synthesized beat
+6. **Hands-on**: push Volume from 0 to 200 and watch the waveform flatten into a brick
+7. Saving, and the work folder
+8. The byte workshop and the key lock
+9. Done
+
+Skip is in the top right; skipping counts as seen, and it won't auto-play again. To replay, tap "Tutorial › (replay anytime)" on the main screen — as often as you like.
+
+---
+
+## 4. Bringing things in: audio, and now video (new in v2.8)
 
 The "Import audio / video" button on the main screen opens the system file picker. It used to accept audio only; now video comes in too.
 
@@ -60,11 +78,25 @@ Audio and video files in the work folder open straight into editing, and `.vfxlo
 
 ---
 
-## 4. Processor: using 112 parameters
+## 5. Processor: using 112 parameters
 
 Parameters sit on 18 pages — swipe or tap a tab, no endless scrolling:
 
 Basic / Destroy / Electronic / Frequency / Timbre / Space / Chorus / Flanger / Harmony / Rhythm / Vocal / Noise / Tear / Extreme / Spectral / Time / Dynamics / Weird
+
+**Each page is grouped by purpose (v3.1)**
+
+A dozen sliders in one run is tiring, so every page is cut into groups — Tear is "block cutting / freeze·grains / jitter·smear", Extreme is "clip·fold / scream·subharmonic / bias·square". A row of jump chips at the top of the page takes you straight to a group.
+
+**Volume: silence to a brick wall (v3.1)**
+
+Volume is now the first slider on the first page, 0–200%:
+
+- **0%**: everything zeroed out — total silence, flat waveform;
+- **100%**: as-is;
+- **above 100%**: hard clipping. At 200% it's roughly +24 dB then clipped to ±1, so the waveform flattens into one solid square wave — the "purple wall", which sounds like mush.
+
+Volume is the last stage of the chain, so exports are clipped too, not just the preview.
 
 - **Torture level** on top scales every parameter up or down at once. Can't be bothered to tune? Drag that.
 - **23 presets**, from "Destroy This Audio" (the whole clip becomes noise) to "Double Voice". Apply one, then tweak.
@@ -88,7 +120,7 @@ Six export formats: WAV 16bit / 24bit / 32bit float / 8bit, raw PCM, M4A. Seven 
 
 ---
 
-## 5. Byte Workshop (since v2.3)
+## 6. Byte Workshop (since v2.3)
 
 Open it from the "Bytes" button in the processor. Here you edit bytes, not parameters — the processor is makeup, this is surgery on the bones.
 
@@ -101,7 +133,7 @@ Open it from the "Bytes" button in the processor. Here you edit bytes, not param
 
 ---
 
-## 6. Key lock (v2.5–v2.7)
+## 7. Key lock (v2.5–v2.7)
 
 The lock area sits at the bottom of the workshop, with two protection levels you switch in one tap:
 
@@ -121,7 +153,7 @@ Two more you'll probably use:
 
 ---
 
-## 7. Work folder and safety
+## 8. Work folder and safety
 
 - Default `/Internal storage/修改声音`, changeable (sub/folders allowed).
 - **Only files it created are modified**: photos, documents and other apps' audio are listed as read-only and never deleted, overwritten or rewritten.
@@ -130,13 +162,13 @@ Two more you'll probably use:
 
 ---
 
-## 8. Language
+## 9. Language
 
 The UI follows the system language: Chinese for Chinese systems, English for everything else. There's no language switch and no need for one — two hard-coded sets of strings, no network, no translation API. Which also means the UI never turns English because someone's translation service went down.
 
 ---
 
-## 9. FAQ
+## 10. FAQ
 
 **Why can't I see exported files in the gallery?**
 Audio doesn't go to the gallery. Check "Work folder" or browse `/Internal storage/修改声音`.
@@ -158,7 +190,7 @@ Tap Reset in the top bar, or apply a gentler preset. The original file was never
 
 ---
 
-## 10. Changelog
+## 11. Changelog
 
 | Version | Highlights |
 | --- | --- |
@@ -173,10 +205,11 @@ Tap Reset in the top bar, or apply a gentler preset. The original file was never
 | v2.8 | **Video files can be imported directly** — audio track only, 5 minutes max, opens in the processor when done; the importer now accepts common video extensions |
 | v2.9 | Import is wide open: the picker no longer filters by type, and MT Manager / the gallery / any app can send files in via Open with or Share; decoding now reads the Uri directly, so big videos are never copied first |
 | v3.0 | **Preview seek bar**: drag anywhere and listen from there, jumping live while playing; preview covers the whole clip and is cached; waveform switched to RMS + relative dB so loud tracks no longer look like a brick wall |
+| v3.1 | **Volume 0–200%** (0 = silence, 200 = brick wall); each of the 18 pages is sub-grouped with jump chips; a **nine-screen tutorial** that auto-plays on first run, can be skipped, replayed anytime, with three hands-on steps |
 
 ---
 
-## 11. What's in this version, and what the app does overall
+## 12. What's in this version, and what the app does overall
 
 **v2.8 does one thing: it lets video in.** Imports used to match audio extensions only, so `.mp4` `.mov` `.mkv` `.avi` `.3gp` `.webm` `.flv` — the videos everyone actually has — were all turned away. That lock was too tight. Now it's open: drop a video in, the system decoder pulls the audio track out as plain sound, the picture is discarded, at most 5 minutes are read, and the processor opens by itself once it's done, telling you how much was taken. The original video is never touched.
 
@@ -184,7 +217,8 @@ Tap Reset in the top bar, or apply a gentler preset. The original file was never
 
 - **Record**: up to 5 minutes, straight into the processor when you stop.
 - **Import**: audio and video (v2.8); video yields its audio track only, 5-minute cap; no type filter in the picker, and MT Manager / the gallery can push files in via Open with / Share (v2.9).
-- **Processor**: 112 parameters across 18 pages, 23 presets, a "torture level" master slider, random roll, live preview with a seek bar (drag anywhere, v3.0).
+- **Processor**: 112 parameters across 18 pages, sub-grouped with jump chips, 23 presets, a "torture level" master slider, random roll, live preview with a seek bar (drag anywhere, v3.0); volume 0–200%, silence to brick wall (v3.1).
+- **Tutorial**: nine screens, auto-plays on first launch, skippable, replayable, with three hands-on steps (v3.1).
 - **Script console**: my own instruction interpreter — one line per instruction, changes sound only, no network, no file access.
 - **Export**: 6 formats, 7 sample rates, mono/stereo, custom file name and extension.
 - **Byte Workshop**: container detection, 7 views, 18 byte tricks, hand editing, original never overwritten.
@@ -194,7 +228,7 @@ Tap Reset in the top bar, or apply a gentler preset. The original file was never
 
 ---
 
-## 12. License
+## 13. License
 
 The source is public: change it, build it, share it with friends.
 **One rule: the package name `com.gaisound.voicefx` must not be changed.** Details in `说明.md`.
