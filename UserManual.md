@@ -4,7 +4,7 @@ I built this thing myself. The idea was simple: your phone already has a microph
 
 The code is hand-written, no third-party audio framework, no cloud service. If you don't believe me, the source is in this repository.
 
-- Version: v3.6 (versionCode 27)
+- Version: v3.7 (versionCode 28)
 - Package: `com.gaisound.voicefx`
 - Requires: Android 7.0+
 - Language: follows the system, Chinese / English only (hard-coded strings, no translation API)
@@ -69,6 +69,18 @@ Import audio / video no longer drops you into a video-only screen that may be em
 - Recent: videos and audio together, newest first — the clip you just recorded is at the top, usually the first row.
 - Folder: walk down from internal storage, `Android/data` included, any corner reachable.
 - System picker (top right): the familiar screen with Pictures / Audio / Video tabs and Gallery / Files / Huawei Music / MT, opened with `*/*` so none of those entries disappear.
+
+**When the names all look alike**
+
+Phone clips are all named `SVID_20261228_114106_1.mp4`, so the name alone tells you nothing. Each row gives you three things:
+
+| Where | What | How to use |
+|---|---|---|
+| Picture on the left | First frame of the video (embedded cover for audio, 🎵 if none) | Recognise the shot at a glance |
+| ▶ on the right | Preview | Plays that clip's sound; tap ■ to stop; one at a time |
+| First item in the subtitle | Length `0:12`, then folder, time, size | Filter by length first |
+
+Names are no longer cut in the middle — long ones wrap, so `114106` and `112814` stay readable.
 
 **Video only / audio only** on the main screen filters to one type, excluding photos and the other type.
 
@@ -208,6 +220,7 @@ Tap Reset in the top bar, or apply a gentler preset. The original file was never
 | v3.1 | **Volume 0–200%** (0 = silence, 200 = brick wall); each of the 18 pages is sub-grouped with jump chips; a **nine-screen tutorial** that auto-plays on first run, can be skipped, replayed anytime, with three hands-on steps |
 | v3.2 | **Two import lines**: the audio button lists audio only, the video button lists video only (photos excluded); the **tutorial grew to sixteen screens**, walking through every screen |
 | v3.3 | **Built-in file browser**: Recent (camera/movies/downloads/WeChat/QQ/Kuaishou), Folder (from the root down, `Android/data` included), search, and the system picker as fallback — no longer dependent on that two-item list |
+| v3.7 | Every row has a ▶ preview (one at a time, ■ stops), videos show their first frame, the length comes first, and long names wrap instead of being cut in the middle — so SVID_xxx clips can be told apart by ear |
 | v3.6 | Import opens a mixed list first — videos and audio together by time, the newest clip on top — with Folder and the system picker on the same screen, so nobody gets stuck in an empty video list |
 | v3.5 | Import goes back to the system picker (`*/*`, no MIME filter), so Gallery / Files / Huawei Music / MT all reappear; the built-in list became the "video only / audio only" filter entry |
 | v3.4 | Fix: a video showed up twice in Recent (overlapping roots like DCIM and DCIM/Camera were scanned twice); every row now shows its folder, so same-name files are distinguishable |
@@ -225,7 +238,7 @@ Tap Reset in the top bar, or apply a gentler preset. The original file was never
 - **Processor**: 112 parameters across 18 pages, sub-grouped with jump chips, 23 presets, a "torture level" master slider, random roll, live preview with a seek bar (drag anywhere, v3.0); volume 0–200%, silence to brick wall (v3.1).
 - **Tutorial**: sixteen screens, auto-plays on first launch, skippable, replayable, with three hands-on steps (v3.2).
 - **Split import**: separate audio and video buttons, each listing only its own type (v3.2).
-- **File picking**: import shows your own videos and audio first (by time), with Folder and the system picker one tap away; "video only / audio only" filters by type (v3.6). (Pictures/Audio/Video tabs plus Gallery/Files/MT), with a "video only / audio only" list for filtering (v3.5).
+- **File picking**: import shows your own videos and audio first (by time), each row with a ▶ preview, a first-frame thumbnail and its length, with Folder and the system picker one tap away; "video only / audio only" filters by type (v3.6). (Pictures/Audio/Video tabs plus Gallery/Files/MT), with a "video only / audio only" list for filtering (v3.5).
 - **Script console**: my own instruction interpreter — one line per instruction, changes sound only, no network, no file access.
 - **Export**: 6 formats, 7 sample rates, mono/stereo, custom file name and extension.
 - **Byte Workshop**: container detection, 7 views, 18 byte tricks, hand editing, original never overwritten.
