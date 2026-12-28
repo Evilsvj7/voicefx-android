@@ -4,7 +4,7 @@ I built this thing myself. The idea was simple: your phone already has a microph
 
 The code is hand-written, no third-party audio framework, no cloud service. If you don't believe me, the source is in this repository.
 
-- Version: v3.11 (versionCode 32)
+- Version: v3.12 (versionCode 33)
 - Package: `com.gaisound.voicefx`
 - Requires: Android 7.0+
 - Language: follows the system, Chinese / English only (hard-coded strings, no translation API)
@@ -143,6 +143,12 @@ Six export formats: WAV 16bit / 24bit / 32bit float / 8bit, raw PCM, M4A. Seven 
 It used to be a separate screen with its own entry, which was a mistake. It is now page 19 of the processor, after all eighteen pages, the final stage of the chain. No separate entry, no separate screen.
 
 It never shows on the main screen: with no clip loaded there is nothing to break.
+
+**Off by default**
+
+All eighteen items start at neutral: gain 0 dB, drive 1x, bit depth 16, downsample 1x, comb feedback 0, the rest 0. If you never touch this page, the result is exactly what pages 1 to 18 produced — it does not quietly rewrite your sound the moment you open the processor.
+
+To drop the whole stage, tap All off at the front of the preset row; it resets all eighteen at once instead of dragging each slider back.
 
 **How to use it**
 
@@ -285,6 +291,7 @@ Tap Reset in the top bar, or apply a gentler preset. The original file was never
 | v3.1 | **Volume 0–200%** (0 = silence, 200 = brick wall); each of the 18 pages is sub-grouped with jump chips; a **nine-screen tutorial** that auto-plays on first run, can be skipped, replayed anytime, with three hands-on steps |
 | v3.2 | **Two import lines**: the audio button lists audio only, the video button lists video only (photos excluded); the **tutorial grew to sixteen screens**, walking through every screen |
 | v3.3 | **Built-in file browser**: Recent (camera/movies/downloads/WeChat/QQ/Kuaishou), Folder (from the root down, `Android/data` included), search, and the system picker as fallback — no longer dependent on that two-item list |
+| v3.12 | The Blast page now starts completely off (gain 0 dB, drive 1x, 16-bit, comb feedback 0, all others 0), so it cannot alter a sound you never touched, plus an All off button that resets the whole stage in one tap |
 | v3.11 | The Blast section moved into the processor as page 19, sitting after the other eighteen as the final stage; its 18 parameters and 12 presets now run through the same preview and export chain, and the separate entry is gone |
 | v3.10 | Removed the red Blast Zone line from the main screen: with no recording or import there is no audio, so the entry only led nowhere. It lives in the processor now |
 | v3.9 | Removed the duplicate Work folder link in the top-right corner (the button row already had Work folder, so there were two identical entries), and the grey hint under the buttons now describes the actual flow (import shows your own clips first, each row has a preview) |
