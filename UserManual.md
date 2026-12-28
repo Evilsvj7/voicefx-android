@@ -4,7 +4,7 @@ I built this thing myself. The idea was simple: your phone already has a microph
 
 The code is hand-written, no third-party audio framework, no cloud service. If you don't believe me, the source is in this repository.
 
-- Version: v3.7 (versionCode 28)
+- Version: v3.8 (versionCode 29)
 - Package: `com.gaisound.voicefx`
 - Requires: Android 7.0+
 - Language: follows the system, Chinese / English only (hard-coded strings, no translation API)
@@ -36,28 +36,34 @@ Don't feel like recording? Skip ahead — the next section is for people who alr
 
 ---
 
-## 3. The tutorial (v3.3: sixteen screens)
+## 3. The tutorial: eighteen screens, one idea each (rewritten in v3.8)
 
-The first time you open the app, a sixteen-screen tutorial plays by itself (expanded in v3.2):
+It plays once on first launch. Instead of walking the UI, this version is ordered by what you are trying to do, with real numbers wherever a number helps:
 
-1. How the tutorial works (skip, replay, which screens are hands-on)
-2. Record: 5 minutes max, live waveform, straight into the processor
-3. Import: your own videos and audio are right there, newest first
-4. Video in: audio track only, first 5 minutes, then straight into the processor
-5. Three more entries: Open with / Share / vfxlock
-6. The processor: 18 pages, groups, jump chips, presets, torture level
-7. **Hands-on**: drag a slider
-8. **Hands-on**: drag the preview seek bar, play a synthesized beat
-9. **Hands-on**: push Volume from 0 to 200 and watch the waveform flatten
-10. Three top-bar buttons: Reset / Random / Save
-11. Export: six formats, seven sample rates, mono/stereo, your own name
-12. Work folder
-13. Byte workshop: 7 views, 18 byte tricks, hand editing
-14. Key lock: normal and advanced (permutation + 8 slots, one real + post-check)
-15. Language follows the system
-16. Done
+| Screen | Topic | What you can use immediately |
+|---|---|---|
+| 1 | The whole path is four steps | record/import, pick a preset and adjust, preview, export |
+| 2 | Get sound in | the three entries and what each costs |
+| 3 | Record | 15 to 20 cm from your mouth, out of the wind, five minutes max |
+| 4 | Import | per-row preview, first frame, length; Try it now button |
+| 5 | Hands-on: slider | lights up after you drag; parameters recompute, else instant |
+| 6 | Hands-on: preview bar | drag two seconds before a line to hear just that line |
+| 7 | Hands-on: volume to a wall | what 0, 100, 150 and 200 do |
+| 8 | Start from a preset | pick a close one of 23, then nudge two or three |
+| 9 | Blast Zone | the real range of all 14 parameters; Try it now button |
+| 10 | The 12 presets | key values behind each |
+| 11 | Three checks before export | preview, format, name |
+| 12 | The export dialog | six formats, seven rates, mono/stereo, your own name |
+| 13 | Work folder | the name_edited convention; Try it now button |
+| 14 | Byte workshop | 7 views, 18 byte tricks |
+| 15 | Key lock | 8 slots, 1 real, 7 decoys, self-check |
+| 16 | Algorithm console | reads RMS, peak, dominant frequency, brightness |
+| 17 | From outside | Open with, Share, .vfxlock |
+| 18 | When something breaks | five common messages and what they mean |
 
-Skip is in the top right; skipping counts as seen, and it won't auto-play again. To replay, tap "Tutorial › (replay anytime)" on the main screen — as often as you like.
+Skip is top right and counts as seen. Replay any time from Tutorial on the main screen.
+
+Screens 4, 9 and 13 carry a Try it now button that jumps straight to that screen.
 
 ---
 
@@ -132,7 +138,64 @@ Six export formats: WAV 16bit / 24bit / 32bit float / 8bit, raw PCM, M4A. Seven 
 
 ---
 
-## 6. Byte Workshop (since v2.3)
+## 6. Blast Zone: one chain built to flatten a street (new in v3.8)
+
+The red card in the processor opens a separate chain. It is not the 112 parameters again: every slider here is a damage level, and 0 means the stage is off.
+
+**Fourteen parameters, real ranges**
+
+| Parameter | Range | What it does |
+|---|---|---|
+| Gain | -24 to +48 dB | push the level up so the later stages have something to smash |
+| Drive | 1 to 80x | tanh saturation, the higher the more it sounds like a blown amp |
+| Bit depth | 1 to 16 | 16 is clean, lower adds quantisation grit, 3 is metal filings |
+| Downsample | 1 to 64x | sample and hold, 64x is a coarse staircase |
+| Ring mod | 0 to 3000 Hz | multiply by a sine for metal and robot tones |
+| Ring mix | 0 to 100% | dry/wet, 100% is all modulation |
+| Comb delay | 0 to 50 ms | short delayed copy, gives pipes and concrete rooms |
+| Comb feedback | 0 to 95% | longer tails, 95% self-oscillates |
+| White noise | 0 to 50% | 10% like a dirty signal, 30% like tape |
+| Gate shred | 0 to 100% | quiet parts get crushed, output stutters |
+| Tremolo rate / depth | 0 to 30 Hz / 0 to 100% | 6 Hz is a heartbeat, 20 Hz starts shaking |
+| Sub bass | 30 to 90 Hz | a sine underneath, audible on a phone speaker |
+| Sub amount | 0 to 100% | 34 to 45 Hz is the chest-hit range |
+| Scream | 0 to 100% | lifts everything above 4 kHz |
+| Stutter | 0 to 100% | repeats 85 ms blocks 1 to 7 times |
+| Reverse | on/off | plays the whole clip backwards |
+| Brickwall clip | 0 to 100% | final hard limiter, 100% flattens everything |
+
+**The twelve presets**
+
+| Preset | Key values | Sound |
+|---|---|---|
+| Street blast | gain 18, drive 22, sub 45 | thick and dirty, like a street speaker |
+| Thunder | gain 24, drive 40, sub 40 at 0.55 | low-end slam |
+| Glass shred | 5-bit, 900 Hz ring, scream 0.6 | brittle and sharp |
+| Garage | 32 ms comb at 0.86 | shouting in concrete |
+| Radio blowout | gain 34, drive 55, 12% noise | overloaded transmitter |
+| Machine heart | 6 Hz tremolo, 120 Hz ring | a machine breathing |
+| Digital collapse | 2-bit, 24x downsample | data mush |
+| Reverse slam | reversed, 18 ms comb | tails rushing forward |
+| Sub bomb | 34 Hz at 0.95 | low end only |
+| Ear scream | 2200 Hz ring, scream 1.0 | piercing |
+| Hard clip wall | gain 40, clipping 0.95 | one solid wall |
+| Total destruction | 3-bit, 48x, feedback 0.94 | everything maxed |
+
+**How to use it**
+
+1. Tap a preset first; don't start from zero.
+2. Tap Preview 3 s: only the first three seconds are computed, so it is instant.
+3. Move two or three sliders, preview again.
+4. Export blast WAV. It lands in the work folder as name_blast.wav, numbered if it already exists.
+
+**Where to find it**
+
+- Main screen: Blast Zone, then Pick file (audio or video; video still contributes its audio track only, first five minutes).
+- Processor: the red card in the middle, which carries the current clip over.
+
+---
+
+## 7. Byte Workshop (since v2.3)
 
 Open it from the "Bytes" button in the processor. Here you edit bytes, not parameters — the processor is makeup, this is surgery on the bones.
 
@@ -145,7 +208,7 @@ Open it from the "Bytes" button in the processor. Here you edit bytes, not param
 
 ---
 
-## 7. Key lock (v2.5–v2.7)
+## 8. Key lock (v2.5–v2.7)
 
 The lock area sits at the bottom of the workshop, with two protection levels you switch in one tap:
 
@@ -165,7 +228,7 @@ Two more you'll probably use:
 
 ---
 
-## 8. Work folder and safety
+## 9. Work folder and safety
 
 - Default `/Internal storage/修改声音`, changeable (sub/folders allowed).
 - **Only files it created are modified**: photos, documents and other apps' audio are listed as read-only and never deleted, overwritten or rewritten.
@@ -174,13 +237,13 @@ Two more you'll probably use:
 
 ---
 
-## 9. Language
+## 10. Language
 
 The UI follows the system language: Chinese for Chinese systems, English for everything else. There's no language switch and no need for one — two hard-coded sets of strings, no network, no translation API. Which also means the UI never turns English because someone's translation service went down.
 
 ---
 
-## 10. FAQ
+## 11. FAQ
 
 **Why can't I see exported files in the gallery?**
 Audio doesn't go to the gallery. Check "Work folder" or browse `/Internal storage/修改声音`.
@@ -202,7 +265,7 @@ Tap Reset in the top bar, or apply a gentler preset. The original file was never
 
 ---
 
-## 11. Changelog
+## 12. Changelog
 
 | Version | Highlights |
 | --- | --- |
@@ -220,6 +283,7 @@ Tap Reset in the top bar, or apply a gentler preset. The original file was never
 | v3.1 | **Volume 0–200%** (0 = silence, 200 = brick wall); each of the 18 pages is sub-grouped with jump chips; a **nine-screen tutorial** that auto-plays on first run, can be skipped, replayed anytime, with three hands-on steps |
 | v3.2 | **Two import lines**: the audio button lists audio only, the video button lists video only (photos excluded); the **tutorial grew to sixteen screens**, walking through every screen |
 | v3.3 | **Built-in file browser**: Recent (camera/movies/downloads/WeChat/QQ/Kuaishou), Folder (from the root down, `Android/data` included), search, and the system picker as fallback — no longer dependent on that two-item list |
+| v3.8 | New Blast Zone: a separate chain with 14 damage parameters (gain, drive, bit depth, downsample, ring mod, comb, noise, gate, tremolo, sub, scream, stutter, reverse, brickwall) plus 12 presets, a 3-second preview and WAV export; the tutorial was rewritten from sixteen to eighteen screens, ordered by task, with real ranges and Try it now buttons |
 | v3.7 | Every row has a ▶ preview (one at a time, ■ stops), videos show their first frame, the length comes first, and long names wrap instead of being cut in the middle — so SVID_xxx clips can be told apart by ear |
 | v3.6 | Import opens a mixed list first — videos and audio together by time, the newest clip on top — with Folder and the system picker on the same screen, so nobody gets stuck in an empty video list |
 | v3.5 | Import goes back to the system picker (`*/*`, no MIME filter), so Gallery / Files / Huawei Music / MT all reappear; the built-in list became the "video only / audio only" filter entry |
@@ -227,7 +291,7 @@ Tap Reset in the top bar, or apply a gentler preset. The original file was never
 
 ---
 
-## 12. What's in this version, and what the app does overall
+## 13. What's in this version, and what the app does overall
 
 **v2.8 does one thing: it lets video in.** Imports used to match audio extensions only, so `.mp4` `.mov` `.mkv` `.avi` `.3gp` `.webm` `.flv` — the videos everyone actually has — were all turned away. That lock was too tight. Now it's open: drop a video in, the system decoder pulls the audio track out as plain sound, the picture is discarded, at most 5 minutes are read, and the processor opens by itself once it's done, telling you how much was taken. The original video is never touched.
 
@@ -238,6 +302,7 @@ Tap Reset in the top bar, or apply a gentler preset. The original file was never
 - **Processor**: 112 parameters across 18 pages, sub-grouped with jump chips, 23 presets, a "torture level" master slider, random roll, live preview with a seek bar (drag anywhere, v3.0); volume 0–200%, silence to brick wall (v3.1).
 - **Tutorial**: sixteen screens, auto-plays on first launch, skippable, replayable, with three hands-on steps (v3.2).
 - **Split import**: separate audio and video buttons, each listing only its own type (v3.2).
+- **Blast Zone**: 14 damage-level parameters, 12 presets, 3-second preview, WAV export (v3.8).
 - **File picking**: import shows your own videos and audio first (by time), each row with a ▶ preview, a first-frame thumbnail and its length, with Folder and the system picker one tap away; "video only / audio only" filters by type (v3.6). (Pictures/Audio/Video tabs plus Gallery/Files/MT), with a "video only / audio only" list for filtering (v3.5).
 - **Script console**: my own instruction interpreter — one line per instruction, changes sound only, no network, no file access.
 - **Export**: 6 formats, 7 sample rates, mono/stereo, custom file name and extension.
@@ -248,7 +313,7 @@ Tap Reset in the top bar, or apply a gentler preset. The original file was never
 
 ---
 
-## 13. License
+## 14. License
 
 The source is public: change it, build it, share it with friends.
 **One rule: the package name `com.gaisound.voicefx` must not be changed.** Details in `说明.md`.
