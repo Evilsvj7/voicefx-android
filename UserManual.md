@@ -4,7 +4,7 @@ I built this thing myself. The idea was simple: your phone already has a microph
 
 The code is hand-written, no third-party audio framework, no cloud service. If you don't believe me, the source is in this repository.
 
-- Version: v3.2 (versionCode 23)
+- Version: v3.3 (versionCode 24)
 - Package: `com.gaisound.voicefx`
 - Requires: Android 7.0+
 - Language: follows the system, Chinese / English only (hard-coded strings, no translation API)
@@ -36,14 +36,14 @@ Don't feel like recording? Skip ahead — the next section is for people who alr
 
 ---
 
-## 3. The tutorial (v3.2: sixteen screens)
+## 3. The tutorial (v3.3: sixteen screens)
 
 The first time you open the app, a sixteen-screen tutorial plays by itself (expanded in v3.2):
 
 1. How the tutorial works (skip, replay, which screens are hands-on)
 2. Record: 5 minutes max, live waveform, straight into the processor
-3. Import audio: audio only, photos excluded
-4. Import video: video only, audio track only, first 5 minutes
+3. Import audio: built-in browser, Recent / Folder / search
+4. Import video: same browser, video only, audio track, first 5 minutes
 5. Three more entries: Open with / Share / vfxlock
 6. The processor: 18 pages, groups, jump chips, presets, torture level
 7. **Hands-on**: drag a slider
@@ -61,31 +61,26 @@ Skip is in the top right; skipping counts as seen, and it won't auto-play again.
 
 ---
 
-## 4. Bringing things in: two separate lines, audio and video (v3.2)
+## 4. Picking files: the app's own browser (v3.3)
 
-The main screen has two buttons now instead of one catch-all entry:
+That "browse files from other apps" section in the system picker only lists apps that implement DocumentsProvider — usually just Bug report and Termux. That is not a misconfiguration; it only accepts those. And since Android 11, SAF refuses `Android/data`, so anything buried deep is simply unreachable from there.
 
-- **Import audio**: the picker lists audio only — mp3, m4a, wav, flac, ogg, opus, aac, wma, amr, aiff. Photos and videos are excluded, so you never scroll a camera roll to find a track.
-- **Import video**: video only — mp4, m4v, mov, mkv, webm, avi, 3gp, 3g2, flv, ts, mts, wmv, mpg, mpeg, rmvb, rm, ogv. Images never appear.
+So Import audio / Import video now open the app's own file browser:
 
-Why split: the old "anything" picker made the system file manager dump the whole gallery, screenshots and bug reports at you, which made finding a video miserable. Now the button decides the type.
+| Part | What it does |
+|---|---|
+| Search box | Filters by file name as you type |
+| Recent | Scans Camera, DCIM, Movies, Download(s), Music, Recordings, Tencent/QQ, WeChat, Kuaishou/Jianying, Douyin and Bilibili caches up to 4 levels deep, newest first, 300 items max |
+| Folder | Starts at internal storage and drills down any depth, `Android/data` included; Up one level goes back |
+| System picker (top right) | Fallback for providers other apps expose — Termux, cloud drives |
 
-**What happens to a video**
+**Type filtering**: audio mode lists audio extensions only, video mode lists video extensions only (17 of them); images never appear. A `.vfxlock` file opens the byte workshop instead.
 
-1. Only the audio track is taken; the picture is never processed.
-2. Only the first 5 minutes are read; past that it's cut and it says so.
-3. It opens the processor by itself — no second tap.
-4. The original file is read directly, never copied, so a huge video won't stall.
+**Permission**: the first time it says all-files access isn't granted — tap it, grant it, and the whole storage becomes browsable.
 
-**Three more ways in**
+**Video handling**: audio track only, first 5 minutes only (it tells you when it cuts), then the processor opens by itself.
 
-| Entry | How | Result |
-|---|---|---|
-| MT Manager / any file manager | Long-press → Open with → 修改声音 | Straight to the processor |
-| Gallery / WeChat / QQ | Share → 修改声音 | Straight to the processor |
-| Any entry with a `.vfxlock` file | Same as above | Straight to the byte workshop to unlock |
-
-Picking the "wrong" type doesn't hurt: the decoder looks at the file, not the button.
+**Three other entries still work**: Open with from MT Manager or any file manager; Share from the gallery, WeChat or QQ; opening a `.vfxlock` file lands in the byte workshop.
 
 ---
 
@@ -218,6 +213,7 @@ Tap Reset in the top bar, or apply a gentler preset. The original file was never
 | v3.0 | **Preview seek bar**: drag anywhere and listen from there, jumping live while playing; preview covers the whole clip and is cached; waveform switched to RMS + relative dB so loud tracks no longer look like a brick wall |
 | v3.1 | **Volume 0–200%** (0 = silence, 200 = brick wall); each of the 18 pages is sub-grouped with jump chips; a **nine-screen tutorial** that auto-plays on first run, can be skipped, replayed anytime, with three hands-on steps |
 | v3.2 | **Two import lines**: the audio button lists audio only, the video button lists video only (photos excluded); the **tutorial grew to sixteen screens**, walking through every screen |
+| v3.3 | **Built-in file browser**: Recent (camera/movies/downloads/WeChat/QQ/Kuaishou), Folder (from the root down, `Android/data` included), search, and the system picker as fallback — no longer dependent on that two-item list |
 
 ---
 
@@ -232,6 +228,7 @@ Tap Reset in the top bar, or apply a gentler preset. The original file was never
 - **Processor**: 112 parameters across 18 pages, sub-grouped with jump chips, 23 presets, a "torture level" master slider, random roll, live preview with a seek bar (drag anywhere, v3.0); volume 0–200%, silence to brick wall (v3.1).
 - **Tutorial**: sixteen screens, auto-plays on first launch, skippable, replayable, with three hands-on steps (v3.2).
 - **Split import**: separate audio and video buttons, each listing only its own type (v3.2).
+- **Built-in file browser**: Recent / Folder / search, deep directories reachable, system picker as fallback (v3.3).
 - **Script console**: my own instruction interpreter — one line per instruction, changes sound only, no network, no file access.
 - **Export**: 6 formats, 7 sample rates, mono/stereo, custom file name and extension.
 - **Byte Workshop**: container detection, 7 views, 18 byte tricks, hand editing, original never overwritten.
