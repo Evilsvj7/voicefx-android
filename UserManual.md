@@ -4,7 +4,7 @@ I built this thing myself. The idea was simple: your phone already has a microph
 
 The code is hand-written, no third-party audio framework, no cloud service. If you don't believe me, the source is in this repository.
 
-- Version: v3.5 (versionCode 26)
+- Version: v3.6 (versionCode 27)
 - Package: `com.gaisound.voicefx`
 - Requires: Android 7.0+
 - Language: follows the system, Chinese / English only (hard-coded strings, no translation API)
@@ -42,7 +42,7 @@ The first time you open the app, a sixteen-screen tutorial plays by itself (expa
 
 1. How the tutorial works (skip, replay, which screens are hands-on)
 2. Record: 5 minutes max, live waveform, straight into the processor
-3. Import: the system picker (Pictures / Audio / Video tabs, Gallery / Files / MT)
+3. Import: your own videos and audio are right there, newest first
 4. Video in: audio track only, first 5 minutes, then straight into the processor
 5. Three more entries: Open with / Share / vfxlock
 6. The processor: 18 pages, groups, jump chips, presets, torture level
@@ -61,22 +61,18 @@ Skip is in the top right; skipping counts as seen, and it won't auto-play again.
 
 ---
 
-## 4. Picking files: back to the system picker (v3.5)
+## 4. Picking files: something is visible immediately (v3.6)
 
-Import audio / video opens the system file picker again, looking exactly like every other app:
+Import audio / video no longer drops you into a video-only screen that may be empty. You get:
 
-- Tabs across the top: **Pictures / Audio / Video / Documents** — tap Video and only videos remain.
-- Below it, "Browse files from other apps" lists Gallery, Files, Huawei Music and MT Manager.
-- Deep folders come from Files, drilled down level by level, `Android/data` included.
-- The three-dot menu still offers sorting and the SD card.
+- A search box on top, if you know the name.
+- Recent: videos and audio together, newest first — the clip you just recorded is at the top, usually the first row.
+- Folder: walk down from internal storage, `Android/data` included, any corner reachable.
+- System picker (top right): the familiar screen with Pictures / Audio / Video tabs and Gallery / Files / Huawei Music / MT, opened with `*/*` so none of those entries disappear.
 
-Why it used to show only Bug report and Termux: the intent carried a `video/*` MIME filter, and the system hides every provider that doesn't claim that type. Passing no MIME filter (`*/*`) brings all of them back. That is the whole change — the custom list is no longer the main entry.
+**Video only / audio only** on the main screen filters to one type, excluding photos and the other type.
 
-**Video only / audio only**
-
-A "Video only / audio only ›" link on the main screen asks which type, then opens the app's own list: Recent (Camera / Movies / Download / WeChat / QQ / Kuaishou), Folder (from the root down), name search — only that type, nothing else. Use it when you want to pick fast; use the system screen when you want the familiar UI.
-
-**Video handling**: audio track only, first 5 minutes only (it tells you when it cuts), then the processor opens by itself.
+**Video handling**: audio track only, first 5 minutes (it tells you when it cuts), then the processor opens by itself.
 
 **Three other entries still work**: Open with from MT Manager or any file manager; Share from the gallery, WeChat or QQ; opening a `.vfxlock` lands in the byte workshop.
 
@@ -212,6 +208,7 @@ Tap Reset in the top bar, or apply a gentler preset. The original file was never
 | v3.1 | **Volume 0–200%** (0 = silence, 200 = brick wall); each of the 18 pages is sub-grouped with jump chips; a **nine-screen tutorial** that auto-plays on first run, can be skipped, replayed anytime, with three hands-on steps |
 | v3.2 | **Two import lines**: the audio button lists audio only, the video button lists video only (photos excluded); the **tutorial grew to sixteen screens**, walking through every screen |
 | v3.3 | **Built-in file browser**: Recent (camera/movies/downloads/WeChat/QQ/Kuaishou), Folder (from the root down, `Android/data` included), search, and the system picker as fallback — no longer dependent on that two-item list |
+| v3.6 | Import opens a mixed list first — videos and audio together by time, the newest clip on top — with Folder and the system picker on the same screen, so nobody gets stuck in an empty video list |
 | v3.5 | Import goes back to the system picker (`*/*`, no MIME filter), so Gallery / Files / Huawei Music / MT all reappear; the built-in list became the "video only / audio only" filter entry |
 | v3.4 | Fix: a video showed up twice in Recent (overlapping roots like DCIM and DCIM/Camera were scanned twice); every row now shows its folder, so same-name files are distinguishable |
 
@@ -228,7 +225,7 @@ Tap Reset in the top bar, or apply a gentler preset. The original file was never
 - **Processor**: 112 parameters across 18 pages, sub-grouped with jump chips, 23 presets, a "torture level" master slider, random roll, live preview with a seek bar (drag anywhere, v3.0); volume 0–200%, silence to brick wall (v3.1).
 - **Tutorial**: sixteen screens, auto-plays on first launch, skippable, replayable, with three hands-on steps (v3.2).
 - **Split import**: separate audio and video buttons, each listing only its own type (v3.2).
-- **File picking**: the system picker is the main entry (Pictures/Audio/Video tabs plus Gallery/Files/MT), with a "video only / audio only" list for filtering (v3.5).
+- **File picking**: import shows your own videos and audio first (by time), with Folder and the system picker one tap away; "video only / audio only" filters by type (v3.6). (Pictures/Audio/Video tabs plus Gallery/Files/MT), with a "video only / audio only" list for filtering (v3.5).
 - **Script console**: my own instruction interpreter — one line per instruction, changes sound only, no network, no file access.
 - **Export**: 6 formats, 7 sample rates, mono/stereo, custom file name and extension.
 - **Byte Workshop**: container detection, 7 views, 18 byte tricks, hand editing, original never overwritten.
