@@ -4,7 +4,7 @@ I built this thing myself. The idea was simple: your phone already has a microph
 
 The code is hand-written, no third-party audio framework, no cloud service. If you don't believe me, the source is in this repository.
 
-- Version: v3.9 (versionCode 30)
+- Version: v3.11 (versionCode 32)
 - Package: `com.gaisound.voicefx`
 - Requires: Android 7.0+
 - Language: follows the system, Chinese / English only (hard-coded strings, no translation API)
@@ -138,41 +138,51 @@ Six export formats: WAV 16bit / 24bit / 32bit float / 8bit, raw PCM, M4A. Seven 
 
 ---
 
-## 6. Blast Zone: one chain built to flatten a street (new in v3.8)
+## 6. The Blast page: the processor's last page, not another app (fixed in v3.11)
 
-The red card in the processor opens a separate chain. It is not the 112 parameters again: every slider here is a damage level, and 0 means the stage is off.
+It used to be a separate screen with its own entry, which was a mistake. It is now page 19 of the processor, after all eighteen pages, the final stage of the chain. No separate entry, no separate screen.
 
-**Fourteen parameters, real ranges**
+It never shows on the main screen: with no clip loaded there is nothing to break.
+
+**How to use it**
+
+1. Record or import, open the processor.
+2. Shape the sound on pages 1 to 18, or pick a preset.
+3. Swipe to the last page, Blast, and tap a preset or push two or three sliders.
+4. Preview: same button as everywhere, the whole chain including this stage.
+5. Save, as usual.
+
+**Eighteen parameters (0 means that stage is off)**
 
 | Parameter | Range | What it does |
 |---|---|---|
-| Gain | -24 to +48 dB | push the level up so the later stages have something to smash |
-| Drive | 1 to 80x | tanh saturation, the higher the more it sounds like a blown amp |
-| Bit depth | 1 to 16 | 16 is clean, lower adds quantisation grit, 3 is metal filings |
-| Downsample | 1 to 64x | sample and hold, 64x is a coarse staircase |
-| Ring mod | 0 to 3000 Hz | multiply by a sine for metal and robot tones |
-| Ring mix | 0 to 100% | dry/wet, 100% is all modulation |
-| Comb delay | 0 to 50 ms | short delayed copy, gives pipes and concrete rooms |
-| Comb feedback | 0 to 95% | longer tails, 95% self-oscillates |
-| White noise | 0 to 50% | 10% like a dirty signal, 30% like tape |
-| Gate shred | 0 to 100% | quiet parts get crushed, output stutters |
-| Tremolo rate / depth | 0 to 30 Hz / 0 to 100% | 6 Hz is a heartbeat, 20 Hz starts shaking |
-| Sub bass | 30 to 90 Hz | a sine underneath, audible on a phone speaker |
-| Sub amount | 0 to 100% | 34 to 45 Hz is the chest-hit range |
-| Scream | 0 to 100% | lifts everything above 4 kHz |
-| Stutter | 0 to 100% | repeats 85 ms blocks 1 to 7 times |
-| Reverse | on/off | plays the whole clip backwards |
-| Brickwall clip | 0 to 100% | final hard limiter, 100% flattens everything |
+| Gain | -24 to +48 dB | push the level so later stages have something to smash |
+| Drive | 1 to 80x | tanh saturation, higher sounds like a blown amp |
+| Bit depth | 1 to 16 | 16 is clean, lower adds quantisation grit |
+| Downsample | 1 to 64x | sample and hold, a coarse staircase |
+| Ring mod | 0 to 3000 Hz | metal and robot tones |
+| Ring mix | 0 to 1 | dry/wet |
+| Comb delay | 0 to 50 ms | pipes and concrete rooms |
+| Comb feedback | 0 to 0.95 | longer tails, self-oscillates near the top |
+| White noise | 0 to 0.5 | 0.1 dirty signal, 0.3 tape |
+| Gate shred | 0 to 1 | quiet parts crushed, output stutters |
+| Tremolo rate / depth | 0 to 30 Hz / 0 to 1 | 6 Hz is a heartbeat |
+| Sub bass | 0 or 30 to 90 Hz | a sine underneath |
+| Sub amount | 0 to 1 | 34 to 45 Hz is the chest hit |
+| Scream | 0 to 1 | lifts everything above 4 kHz |
+| Stutter | 0 to 1 | repeats 85 ms blocks |
+| Reverse | 0 or 1 | plays backwards |
+| Brickwall clip | 0 to 1 | final hard limiter |
 
-**The twelve presets**
+**The twelve presets (they swap the whole set, sliders follow)**
 
 | Preset | Key values | Sound |
 |---|---|---|
-| Street blast | gain 18, drive 22, sub 45 | thick and dirty, like a street speaker |
+| Street blast | gain 18, drive 22, sub 45 | thick and dirty |
 | Thunder | gain 24, drive 40, sub 40 at 0.55 | low-end slam |
-| Glass shred | 5-bit, 900 Hz ring, scream 0.6 | brittle and sharp |
+| Glass shred | 5-bit, 900 Hz ring, scream 0.6 | brittle |
 | Garage | 32 ms comb at 0.86 | shouting in concrete |
-| Radio blowout | gain 34, drive 55, 12% noise | overloaded transmitter |
+| Radio blowout | gain 34, drive 55, noise 0.12 | overloaded transmitter |
 | Machine heart | 6 Hz tremolo, 120 Hz ring | a machine breathing |
 | Digital collapse | 2-bit, 24x downsample | data mush |
 | Reverse slam | reversed, 18 ms comb | tails rushing forward |
@@ -181,17 +191,9 @@ The red card in the processor opens a separate chain. It is not the 112 paramete
 | Hard clip wall | gain 40, clipping 0.95 | one solid wall |
 | Total destruction | 3-bit, 48x, feedback 0.94 | everything maxed |
 
-**How to use it**
+**Torture level**
 
-1. Tap a preset first; don't start from zero.
-2. Tap Preview 3 s: only the first three seconds are computed, so it is instant.
-3. Move two or three sliders, preview again.
-4. Export blast WAV. It lands in the work folder as name_blast.wav, numbered if it already exists.
-
-**Where to find it**
-
-- Main screen: Blast Zone, then Pick file (audio or video; video still contributes its audio track only, first five minutes).
-- Processor: the red card in the middle, which carries the current clip over.
+These parameters also obey that master slider: at 0 the stage is off, at 100 you get exactly the values you set.
 
 ---
 
@@ -283,6 +285,8 @@ Tap Reset in the top bar, or apply a gentler preset. The original file was never
 | v3.1 | **Volume 0–200%** (0 = silence, 200 = brick wall); each of the 18 pages is sub-grouped with jump chips; a **nine-screen tutorial** that auto-plays on first run, can be skipped, replayed anytime, with three hands-on steps |
 | v3.2 | **Two import lines**: the audio button lists audio only, the video button lists video only (photos excluded); the **tutorial grew to sixteen screens**, walking through every screen |
 | v3.3 | **Built-in file browser**: Recent (camera/movies/downloads/WeChat/QQ/Kuaishou), Folder (from the root down, `Android/data` included), search, and the system picker as fallback — no longer dependent on that two-item list |
+| v3.11 | The Blast section moved into the processor as page 19, sitting after the other eighteen as the final stage; its 18 parameters and 12 presets now run through the same preview and export chain, and the separate entry is gone |
+| v3.10 | Removed the red Blast Zone line from the main screen: with no recording or import there is no audio, so the entry only led nowhere. It lives in the processor now |
 | v3.9 | Removed the duplicate Work folder link in the top-right corner (the button row already had Work folder, so there were two identical entries), and the grey hint under the buttons now describes the actual flow (import shows your own clips first, each row has a preview) |
 | v3.8 | New Blast Zone: a separate chain with 14 damage parameters (gain, drive, bit depth, downsample, ring mod, comb, noise, gate, tremolo, sub, scream, stutter, reverse, brickwall) plus 12 presets, a 3-second preview and WAV export; the tutorial was rewritten from sixteen to eighteen screens, ordered by task, with real ranges and Try it now buttons |
 | v3.7 | Every row has a ▶ preview (one at a time, ■ stops), videos show their first frame, the length comes first, and long names wrap instead of being cut in the middle — so SVID_xxx clips can be told apart by ear |
@@ -303,7 +307,7 @@ Tap Reset in the top bar, or apply a gentler preset. The original file was never
 - **Processor**: 112 parameters across 18 pages, sub-grouped with jump chips, 23 presets, a "torture level" master slider, random roll, live preview with a seek bar (drag anywhere, v3.0); volume 0–200%, silence to brick wall (v3.1).
 - **Tutorial**: sixteen screens, auto-plays on first launch, skippable, replayable, with three hands-on steps (v3.2).
 - **Split import**: separate audio and video buttons, each listing only its own type (v3.2).
-- **Blast Zone**: 14 damage-level parameters, 12 presets, 3-second preview, WAV export (v3.8).
+- **Blast page**: page 19 of the processor, 18 damage-level parameters and 12 presets, at the end of the chain (v3.11).
 - **File picking**: import shows your own videos and audio first (by time), each row with a ▶ preview, a first-frame thumbnail and its length, with Folder and the system picker one tap away; "video only / audio only" filters by type (v3.6). (Pictures/Audio/Video tabs plus Gallery/Files/MT), with a "video only / audio only" list for filtering (v3.5).
 - **Script console**: my own instruction interpreter — one line per instruction, changes sound only, no network, no file access.
 - **Export**: 6 formats, 7 sample rates, mono/stereo, custom file name and extension.
