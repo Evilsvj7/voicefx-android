@@ -4,7 +4,7 @@ I built this thing myself. The idea was simple: your phone already has a microph
 
 The code is hand-written, no third-party audio framework, no cloud service. If you don't believe me, the source is in this repository.
 
-- Version: v3.1 (versionCode 22)
+- Version: v3.2 (versionCode 23)
 - Package: `com.gaisound.voicefx`
 - Requires: Android 7.0+
 - Language: follows the system, Chinese / English only (hard-coded strings, no translation API)
@@ -36,45 +36,56 @@ Don't feel like recording? Skip ahead — the next section is for people who alr
 
 ---
 
-## 3. The tutorial (v3.1)
+## 3. The tutorial (v3.2: sixteen screens)
 
-The first time you open the app, a nine-screen tutorial plays by itself:
+The first time you open the app, a sixteen-screen tutorial plays by itself (expanded in v3.2):
 
-1. What this thing does
-2. Getting sound in (record / import / Open with / Share)
-3. The processor's 18 pages and the jump chips
-4. **Hands-on**: drag a slider
-5. **Hands-on**: drag the preview seek bar, and play a synthesized beat
-6. **Hands-on**: push Volume from 0 to 200 and watch the waveform flatten into a brick
-7. Saving, and the work folder
-8. The byte workshop and the key lock
-9. Done
+1. How the tutorial works (skip, replay, which screens are hands-on)
+2. Record: 5 minutes max, live waveform, straight into the processor
+3. Import audio: audio only, photos excluded
+4. Import video: video only, audio track only, first 5 minutes
+5. Three more entries: Open with / Share / vfxlock
+6. The processor: 18 pages, groups, jump chips, presets, torture level
+7. **Hands-on**: drag a slider
+8. **Hands-on**: drag the preview seek bar, play a synthesized beat
+9. **Hands-on**: push Volume from 0 to 200 and watch the waveform flatten
+10. Three top-bar buttons: Reset / Random / Save
+11. Export: six formats, seven sample rates, mono/stereo, your own name
+12. Work folder
+13. Byte workshop: 7 views, 18 byte tricks, hand editing
+14. Key lock: normal and advanced (permutation + 8 slots, one real + post-check)
+15. Language follows the system
+16. Done
 
 Skip is in the top right; skipping counts as seen, and it won't auto-play again. To replay, tap "Tutorial › (replay anytime)" on the main screen — as often as you like.
 
 ---
 
-## 4. Bringing things in: audio, and now video (new in v2.8)
+## 4. Bringing things in: two separate lines, audio and video (v3.2)
 
-The "Import audio / video" button on the main screen opens the system file picker. It used to accept audio only; now video comes in too.
+The main screen has two buttons now instead of one catch-all entry:
 
-**Why was video blocked before?** Honestly, because of a safety lock I set too tight: imports only matched the audio family of extensions, everything else got turned away so nothing could break. But the truth is, half the sounds worth playing with sit inside videos — a concert clip, a line from a film, something you shot yourself. Those common extensions (`.mp4` `.mov` `.mkv` `.avi` `.3gp` `.webm` `.flv` and friends) simply couldn't get in. That's what changed.
+- **Import audio**: the picker lists audio only — mp3, m4a, wav, flac, ogg, opus, aac, wma, amr, aiff. Photos and videos are excluded, so you never scroll a camera roll to find a track.
+- **Import video**: video only — mp4, m4v, mov, mkv, webm, avi, 3gp, 3g2, flv, ts, mts, wmv, mpg, mpeg, rmvb, rm, ogv. Images never appear.
 
-**Three ways to get a file in, pick whichever is closest:**
+Why split: the old "anything" picker made the system file manager dump the whole gallery, screenshots and bug reports at you, which made finding a video miserable. Now the button decides the type.
 
-1. "Import audio / video" on the main screen — the system picker, and it **no longer filters by type**, so every file shows up. MT Manager, any file manager and the stock Files app can now actually find your videos. The old MIME filter meant each app did its own thing and videos silently vanished from the list.
-2. In **MT Manager** (or any file manager): long-press a file → Open with → VoiceFX. Unknown extensions (MT reports them as `application/octet-stream`) are accepted too — it's not picky.
-3. From the **gallery / album / WeChat**: Share → VoiceFX. A shared video goes straight through the audio-track path.
+**What happens to a video**
 
-**What happens to a video?** No transcoding, no copying the whole thing around. The system extractor skips the video track, finds the audio track, and hands it to the system decoder as plain PCM — the video gets stripped down to sound, and the picture is thrown away.
+1. Only the audio track is taken; the picture is never processed.
+2. Only the first 5 minutes are read; past that it's cut and it says so.
+3. It opens the processor by itself — no second tap.
+4. The original file is read directly, never copied, so a huge video won't stall.
 
-- **5 minutes at most**: anything longer, only the first 5 minutes are read. That's deliberate — decoding a two-hour video makes you think the phone has died.
-- **Not copied first**: even a huge original is read straight through the file handle, so nothing has to be duplicated before decoding.
-- **Straight into the processor**: no second tap needed. When decoding finishes it opens the processor and tells you the audio track was pulled out, or that only the first 5 minutes were taken.
-- **The original is untouched**: import copies it into the cache to read, and the output is saved as `name_edited`.
-- A video with no audio track (a silent screen recording, say) tells you "this file has no audio" instead of handing you an empty file.
+**Three more ways in**
 
-Audio and video files in the work folder open straight into editing, and `.vfxlock` files open straight into the workshop.
+| Entry | How | Result |
+|---|---|---|
+| MT Manager / any file manager | Long-press → Open with → 修改声音 | Straight to the processor |
+| Gallery / WeChat / QQ | Share → 修改声音 | Straight to the processor |
+| Any entry with a `.vfxlock` file | Same as above | Straight to the byte workshop to unlock |
+
+Picking the "wrong" type doesn't hurt: the decoder looks at the file, not the button.
 
 ---
 
@@ -206,6 +217,7 @@ Tap Reset in the top bar, or apply a gentler preset. The original file was never
 | v2.9 | Import is wide open: the picker no longer filters by type, and MT Manager / the gallery / any app can send files in via Open with or Share; decoding now reads the Uri directly, so big videos are never copied first |
 | v3.0 | **Preview seek bar**: drag anywhere and listen from there, jumping live while playing; preview covers the whole clip and is cached; waveform switched to RMS + relative dB so loud tracks no longer look like a brick wall |
 | v3.1 | **Volume 0–200%** (0 = silence, 200 = brick wall); each of the 18 pages is sub-grouped with jump chips; a **nine-screen tutorial** that auto-plays on first run, can be skipped, replayed anytime, with three hands-on steps |
+| v3.2 | **Two import lines**: the audio button lists audio only, the video button lists video only (photos excluded); the **tutorial grew to sixteen screens**, walking through every screen |
 
 ---
 
@@ -218,7 +230,8 @@ Tap Reset in the top bar, or apply a gentler preset. The original file was never
 - **Record**: up to 5 minutes, straight into the processor when you stop.
 - **Import**: audio and video (v2.8); video yields its audio track only, 5-minute cap; no type filter in the picker, and MT Manager / the gallery can push files in via Open with / Share (v2.9).
 - **Processor**: 112 parameters across 18 pages, sub-grouped with jump chips, 23 presets, a "torture level" master slider, random roll, live preview with a seek bar (drag anywhere, v3.0); volume 0–200%, silence to brick wall (v3.1).
-- **Tutorial**: nine screens, auto-plays on first launch, skippable, replayable, with three hands-on steps (v3.1).
+- **Tutorial**: sixteen screens, auto-plays on first launch, skippable, replayable, with three hands-on steps (v3.2).
+- **Split import**: separate audio and video buttons, each listing only its own type (v3.2).
 - **Script console**: my own instruction interpreter — one line per instruction, changes sound only, no network, no file access.
 - **Export**: 6 formats, 7 sample rates, mono/stereo, custom file name and extension.
 - **Byte Workshop**: container detection, 7 views, 18 byte tricks, hand editing, original never overwritten.
