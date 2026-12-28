@@ -4,7 +4,7 @@ I built this thing myself. The idea was simple: your phone already has a microph
 
 The code is hand-written, no third-party audio framework, no cloud service. If you don't believe me, the source is in this repository.
 
-- Version: v3.12 (versionCode 33)
+- Version: v3.13 (versionCode 34)
 - Package: `com.gaisound.voicefx`
 - Requires: Android 7.0+
 - Language: follows the system, Chinese / English only (hard-coded strings, no translation API)
@@ -88,7 +88,25 @@ Phone clips are all named `SVID_20261228_114106_1.mp4`, so the name alone tells 
 
 Names are no longer cut in the middle — long ones wrap, so `114106` and `112814` stay readable.
 
-**Video only / audio only** on the main screen filters to one type, excluding photos and the other type.
+**The chip row above the list (v3.13)**
+
+Videos and audio are always both listed now; a scrollable row of chips sorts them by length:
+
+| Chip | What it holds |
+|---|---|
+| All | everything, video and audio |
+| Video / Audio | that type only, any length |
+| Long video ≤5 min / Long audio ≤5 min | one minute to five (longer clips stay out of this bucket — the processor only takes the first five minutes anyway) |
+| Short video / Short audio | ten seconds to one minute |
+| Few-second video / Few-second audio | ten seconds or less |
+
+Tap a chip and only that bucket stays; tap All and the whole pile comes back. Long video first, then few-second video, and your two-second scraps surface at once instead of hunting through hundreds of `SVID_*` names.
+
+**Twenty rows at a time (v3.13)**
+
+However many files are found, the list only hands out twenty rows at first — not stinginess: dumping hundreds of thumbnails at once really does choke a phone. Scroll to the bottom, the last row's small circle turns once, and twenty more follow on after the ones you already have. Nothing is shown twice.
+
+The small line under the chips keeps saying "total 87, showing 40", so you can tell at a glance how much is left.
 
 **Video handling**: audio track only, first 5 minutes (it tells you when it cuts), then the processor opens by itself.
 
@@ -291,6 +309,7 @@ Tap Reset in the top bar, or apply a gentler preset. The original file was never
 | v3.1 | **Volume 0–200%** (0 = silence, 200 = brick wall); each of the 18 pages is sub-grouped with jump chips; a **nine-screen tutorial** that auto-plays on first run, can be skipped, replayed anytime, with three hands-on steps |
 | v3.2 | **Two import lines**: the audio button lists audio only, the video button lists video only (photos excluded); the **tutorial grew to sixteen screens**, walking through every screen |
 | v3.3 | **Built-in file browser**: Recent (camera/movies/downloads/WeChat/QQ/Kuaishou), Folder (from the root down, `Android/data` included), search, and the system picker as fallback — no longer dependent on that two-item list |
+| v3.13 | The import list now lists videos and audio together with a chip row above it: All / Video / Long video ≤5 min / Short video / Few-second video / Audio / Long audio ≤5 min / Short audio / Few-second audio; the list hands out 20 rows at a time and the next 20 follow as you scroll, never repeating |
 | v3.12 | The Blast page now starts completely off (gain 0 dB, drive 1x, 16-bit, comb feedback 0, all others 0), so it cannot alter a sound you never touched, plus an All off button that resets the whole stage in one tap |
 | v3.11 | The Blast section moved into the processor as page 19, sitting after the other eighteen as the final stage; its 18 parameters and 12 presets now run through the same preview and export chain, and the separate entry is gone |
 | v3.10 | Removed the red Blast Zone line from the main screen: with no recording or import there is no audio, so the entry only led nowhere. It lives in the processor now |
