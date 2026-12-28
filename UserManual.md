@@ -4,7 +4,7 @@ I built this thing myself. The idea was simple: your phone already has a microph
 
 The code is hand-written, no third-party audio framework, no cloud service. If you don't believe me, the source is in this repository.
 
-- Version: v3.8 (versionCode 29)
+- Version: v3.9 (versionCode 30)
 - Package: `com.gaisound.voicefx`
 - Requires: Android 7.0+
 - Language: follows the system, Chinese / English only (hard-coded strings, no translation API)
@@ -283,6 +283,7 @@ Tap Reset in the top bar, or apply a gentler preset. The original file was never
 | v3.1 | **Volume 0–200%** (0 = silence, 200 = brick wall); each of the 18 pages is sub-grouped with jump chips; a **nine-screen tutorial** that auto-plays on first run, can be skipped, replayed anytime, with three hands-on steps |
 | v3.2 | **Two import lines**: the audio button lists audio only, the video button lists video only (photos excluded); the **tutorial grew to sixteen screens**, walking through every screen |
 | v3.3 | **Built-in file browser**: Recent (camera/movies/downloads/WeChat/QQ/Kuaishou), Folder (from the root down, `Android/data` included), search, and the system picker as fallback — no longer dependent on that two-item list |
+| v3.9 | Removed the duplicate Work folder link in the top-right corner (the button row already had Work folder, so there were two identical entries), and the grey hint under the buttons now describes the actual flow (import shows your own clips first, each row has a preview) |
 | v3.8 | New Blast Zone: a separate chain with 14 damage parameters (gain, drive, bit depth, downsample, ring mod, comb, noise, gate, tremolo, sub, scream, stutter, reverse, brickwall) plus 12 presets, a 3-second preview and WAV export; the tutorial was rewritten from sixteen to eighteen screens, ordered by task, with real ranges and Try it now buttons |
 | v3.7 | Every row has a ▶ preview (one at a time, ■ stops), videos show their first frame, the length comes first, and long names wrap instead of being cut in the middle — so SVID_xxx clips can be told apart by ear |
 | v3.6 | Import opens a mixed list first — videos and audio together by time, the newest clip on top — with Folder and the system picker on the same screen, so nobody gets stuck in an empty video list |
