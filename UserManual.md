@@ -4,7 +4,7 @@ I built this thing myself. The idea was simple: your phone already has a microph
 
 The code is hand-written, no third-party audio framework, no cloud service. If you don't believe me, the source is in this repository.
 
-- Version: v3.13 (versionCode 34)
+- Version: v3.14 (versionCode 35)
 - Package: `com.gaisound.voicefx`
 - Requires: Android 7.0+
 - Language: follows the system, Chinese / English only (hard-coded strings, no translation API)
@@ -36,7 +36,7 @@ Don't feel like recording? Skip ahead — the next section is for people who alr
 
 ---
 
-## 3. The tutorial: eighteen screens, one idea each (rewritten in v3.8)
+## 3. The tutorial: nineteen screens, one idea each (rewritten in v3.8, clip screen added in v3.14)
 
 It plays once on first launch. Instead of walking the UI, this version is ordered by what you are trying to do, with real numbers wherever a number helps:
 
@@ -221,7 +221,38 @@ These parameters also obey that master slider: at 0 the stage is off, at 100 you
 
 ---
 
-## 7. Byte Workshop (since v2.3)
+## 7. Clip editor: cut a span, edit it, splice it back (v3.14)
+
+Clip sits in the processor's top bar, right next to Bytes. It changes no parameters; it cuts the sound into pieces, sends one piece off to be edited, and puts it back. The screen is a single timeline:
+
+- **The two small knobs are handles**: drag the left one for the start, the right one for the end. The span between them lights up and the rest goes grey.
+- **Dragging the empty area** scrubs the playhead (the white line), it does not change the selection; the line follows while playing.
+- Play selection plays only that span; tap again to stop. Select all returns to the whole clip.
+- The line underneath always reads `Start 0:12   End 0:31   Selection 0:19 / 3:20`.
+
+**Editing it**
+
+Tap Edit this selection. That span is cut out on its own into a temporary clip and handed to the processor: 112 parameters, 23 presets, the Blast page, all of it, exactly as usual.
+
+**The last step is the point**
+
+The bottom-right button is labelled **Splice back**, not Download:
+
+- no separate file, no format or name or folder prompt;
+- it returns straight to the timeline: the old span is deleted and the edited piece is dropped in;
+- a different length is fine: everything after it shifts along and the total changes.
+
+So "cut the swear word out of the middle", "swap a line for the mangled version", "remove three seconds of coughing" are all the same move: select, edit, splice back.
+
+**What about the source file**
+
+It is never touched. The edit lives in memory and is gone when the app closes, deliberately, so you can try things without risk.
+
+Save whole in the top right writes it out: WAV at the original sample rate, into the work folder, a number appended if the name exists, source never overwritten. Leave with unsaved edits and it asks first (save / leave without saving / back to editing).
+
+---
+
+## 8. Byte Workshop (since v2.3)
 
 Open it from the "Bytes" button in the processor. Here you edit bytes, not parameters — the processor is makeup, this is surgery on the bones.
 
@@ -234,7 +265,7 @@ Open it from the "Bytes" button in the processor. Here you edit bytes, not param
 
 ---
 
-## 8. Key lock (v2.5–v2.7)
+## 9. Key lock (v2.5–v2.7)
 
 The lock area sits at the bottom of the workshop, with two protection levels you switch in one tap:
 
@@ -254,7 +285,7 @@ Two more you'll probably use:
 
 ---
 
-## 9. Work folder and safety
+## 10. Work folder and safety
 
 - Default `/Internal storage/修改声音`, changeable (sub/folders allowed).
 - **Only files it created are modified**: photos, documents and other apps' audio are listed as read-only and never deleted, overwritten or rewritten.
@@ -263,13 +294,13 @@ Two more you'll probably use:
 
 ---
 
-## 10. Language
+## 11. Language
 
 The UI follows the system language: Chinese for Chinese systems, English for everything else. There's no language switch and no need for one — two hard-coded sets of strings, no network, no translation API. Which also means the UI never turns English because someone's translation service went down.
 
 ---
 
-## 11. FAQ
+## 12. FAQ
 
 **Why can't I see exported files in the gallery?**
 Audio doesn't go to the gallery. Check "Work folder" or browse `/Internal storage/修改声音`.
@@ -291,7 +322,7 @@ Tap Reset in the top bar, or apply a gentler preset. The original file was never
 
 ---
 
-## 12. Changelog
+## 13. Changelog
 
 | Version | Highlights |
 | --- | --- |
@@ -309,6 +340,7 @@ Tap Reset in the top bar, or apply a gentler preset. The original file was never
 | v3.1 | **Volume 0–200%** (0 = silence, 200 = brick wall); each of the 18 pages is sub-grouped with jump chips; a **nine-screen tutorial** that auto-plays on first run, can be skipped, replayed anytime, with three hands-on steps |
 | v3.2 | **Two import lines**: the audio button lists audio only, the video button lists video only (photos excluded); the **tutorial grew to sixteen screens**, walking through every screen |
 | v3.3 | **Built-in file browser**: Recent (camera/movies/downloads/WeChat/QQ/Kuaishou), Folder (from the root down, `Android/data` included), search, and the system picker as fallback — no longer dependent on that two-item list |
+| v3.14 | Clip added in the processor's top bar next to Bytes: a timeline with handles at both ends, the selected span handed to the processor on its own; the processor's button reads Splice back instead of Download \u2014 no separate file, the old span is deleted and the edited piece dropped in, later material shifting along; the source file is untouched and Save whole writes the WAV |
 | v3.13 | The import list now lists videos and audio together with a chip row above it: All / Video / Long video ≤5 min / Short video / Few-second video / Audio / Long audio ≤5 min / Short audio / Few-second audio; the list hands out 20 rows at a time and the next 20 follow as you scroll, never repeating |
 | v3.12 | The Blast page now starts completely off (gain 0 dB, drive 1x, 16-bit, comb feedback 0, all others 0), so it cannot alter a sound you never touched, plus an All off button that resets the whole stage in one tap |
 | v3.11 | The Blast section moved into the processor as page 19, sitting after the other eighteen as the final stage; its 18 parameters and 12 presets now run through the same preview and export chain, and the separate entry is gone |
@@ -322,7 +354,7 @@ Tap Reset in the top bar, or apply a gentler preset. The original file was never
 
 ---
 
-## 13. What's in this version, and what the app does overall
+## 14. What's in this version, and what the app does overall
 
 **v2.8 does one thing: it lets video in.** Imports used to match audio extensions only, so `.mp4` `.mov` `.mkv` `.avi` `.3gp` `.webm` `.flv` — the videos everyone actually has — were all turned away. That lock was too tight. Now it's open: drop a video in, the system decoder pulls the audio track out as plain sound, the picture is discarded, at most 5 minutes are read, and the processor opens by itself once it's done, telling you how much was taken. The original video is never touched.
 
@@ -344,7 +376,7 @@ Tap Reset in the top bar, or apply a gentler preset. The original file was never
 
 ---
 
-## 14. License
+## 15. License
 
 The source is public: change it, build it, share it with friends.
 **One rule: the package name `com.gaisound.voicefx` must not be changed.** Details in `说明.md`.
