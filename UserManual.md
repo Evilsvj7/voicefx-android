@@ -4,7 +4,7 @@ I built this thing myself. The idea was simple: your phone already has a microph
 
 The code is hand-written, no third-party audio framework, no cloud service. If you don't believe me, the source is in this repository.
 
-- Version: v3.17 (versionCode 38)
+- Version: v3.18 (versionCode 39)
 - Package: `com.gaisound.voicefx`
 - Requires: Android 7.0+
 - Language: follows the system, Chinese / English only (hard-coded strings, no translation API)
@@ -244,6 +244,8 @@ The bottom-right button is labelled **Splice back**, not Download:
 
 So "cut the swear word out of the middle", "swap a line for the mangled version", "remove three seconds of coughing" are all the same move: select, edit, splice back.
 
+Inside the clip processor the bottom row holds three keys: **preview / Download / Splice back**. Download writes a normal file (format, sample rate, channels, folder all selectable); Splice back is the one that swaps the span into the timeline with no file at all.
+
 **Want the whole clip through the processor too?**
 
 No file needed first: tap Select all, then Edit this selection. The entire timeline \u2014 including anything already spliced back \u2014 goes to the processor with all 112 parameters, 23 presets and the Blast page; tap Splice back and the whole timeline is the processed version, still no file and no format or name prompt.
@@ -358,6 +360,7 @@ Tap Reset in the top bar, or apply a gentler preset. The original file was never
 | v3.1 | **Volume 0–200%** (0 = silence, 200 = brick wall); each of the 18 pages is sub-grouped with jump chips; a **nine-screen tutorial** that auto-plays on first run, can be skipped, replayed anytime, with three hands-on steps |
 | v3.2 | **Two import lines**: the audio button lists audio only, the video button lists video only (photos excluded); the **tutorial grew to sixteen screens**, walking through every screen |
 | v3.3 | **Built-in file browser**: Recent (camera/movies/downloads/WeChat/QQ/Kuaishou), Folder (from the root down, `Android/data` included), search, and the system picker as fallback — no longer dependent on that two-item list |
+| v3.18 | Download is back in clip mode (preview / Download / Splice back side by side): Download writes a normal file with the usual format, sample rate, channels and folder; Splice back is the one that swaps the span in without a file |
 | v3.17 | After Save whole the timeline switches to the file just saved, so you keep cutting the new one instead of re-importing; the default name no longer stacks a second _cut |
 | v3.16 | Real bug fixed: the temporary file was deleted before it was decoded, so Splice back came home and changed nothing (now decoded first, deleted after); added Undo last splice; the timeline is cached before each trip to the processor so a kill no longer loses edits |
 | v3.15 | Clip editor gains Send the whole clip to the processor: no cut needed, the entire timeline (already-spliced edits included) goes to the processor and Splice back replaces the whole thing, still no file; the Save whole dialog also offers Processor first |
