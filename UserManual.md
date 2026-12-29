@@ -4,7 +4,7 @@ I built this thing myself. The idea was simple: your phone already has a microph
 
 The code is hand-written, no third-party audio framework, no cloud service. If you don't believe me, the source is in this repository.
 
-- Version: v3.18 (versionCode 39)
+- Version: v3.19 (versionCode 40)
 - Package: `com.gaisound.voicefx`
 - Requires: Android 7.0+
 - Language: follows the system, Chinese / English only (hard-coded strings, no translation API)
@@ -248,9 +248,18 @@ Inside the clip processor the bottom row holds three keys: **preview / Download 
 
 **Want the whole clip through the processor too?**
 
-No file needed first: tap Select all, then Edit this selection. The entire timeline \u2014 including anything already spliced back \u2014 goes to the processor with all 112 parameters, 23 presets and the Blast page; tap Splice back and the whole timeline is the processed version, still no file and no format or name prompt.
+No file needed first: tap Select all, then Edit this selection. The entire timeline — including anything already spliced back — goes to the processor with all 112 parameters, 23 presets and the Blast page; tap Splice back and the whole timeline is the processed version, still no file and no format or name prompt.
 
 The Save whole dialog also offers Back to the processor, so tapping it by accident does not force a save.
+
+**Vocals only (strip the background)**
+
+The Vocals only button under the timeline does not touch the parameters: it runs the selected span through a **vocal separation model** — the voice stays, music, drums, bass and room noise get pushed down.
+
+- First tap downloads the model: about 63 MB, UVR's MDX-Net vocal model, trained by other people, not something we assembled. It lands in `work folder/model/uvr_vocals.onnx` and is reused every time after that; delete it and the next tap fetches it again.
+- While downloading or separating, tapping the overlay cancels and leaves the timeline alone.
+- It only eats the **selected span** (at least one second) and the result drops into the timeline like Splice back does, no extra file; undo with Undo last splice.
+- It is slow. No GPU on a phone: tens of seconds for a ten-second span, minutes for a minute. Cut shorter pieces when in a hurry.
 
 **Spliced the wrong thing?**
 
@@ -266,7 +275,7 @@ It is never touched. The edit lives in memory and is gone when the app closes, d
 
 Save whole in the top right writes it out: WAV at the original sample rate, into the work folder, a number appended if the name exists, source never overwritten.
 
-**No re-import after saving.** The moment it is written, the timeline switches to the file you just saved \u2014 name, edits and waveform all move over, and the edit counter resets because those edits are now the file itself. Keep dragging to carry on with the new file; the older one stays in the work folder if you want it back.
+**No re-import after saving.** The moment it is written, the timeline switches to the file you just saved — name, edits and waveform all move over, and the edit counter resets because those edits are now the file itself. Keep dragging to carry on with the new file; the older one stays in the work folder if you want it back.
 
 Leave with unsaved edits and it asks first (save / leave without saving / back to editing).
 
@@ -360,11 +369,12 @@ Tap Reset in the top bar, or apply a gentler preset. The original file was never
 | v3.1 | **Volume 0–200%** (0 = silence, 200 = brick wall); each of the 18 pages is sub-grouped with jump chips; a **nine-screen tutorial** that auto-plays on first run, can be skipped, replayed anytime, with three hands-on steps |
 | v3.2 | **Two import lines**: the audio button lists audio only, the video button lists video only (photos excluded); the **tutorial grew to sixteen screens**, walking through every screen |
 | v3.3 | **Built-in file browser**: Recent (camera/movies/downloads/WeChat/QQ/Kuaishou), Folder (from the root down, `Android/data` included), search, and the system picker as fallback — no longer dependent on that two-item list |
+| v3.19 | Clip editor gains Vocals only (strip the background): first use downloads a 63 MB UVR vocal model into the work folder, then it is reused; only the selected span is processed, the result lands back in the timeline and can be undone, tapping the overlay cancels. onnxruntime (arm64 / armv7) now ships inside the APK, which is why it grew from 0.3 MB to 11 MB |
 | v3.18 | Download is back in clip mode (preview / Download / Splice back side by side): Download writes a normal file with the usual format, sample rate, channels and folder; Splice back is the one that swaps the span in without a file |
 | v3.17 | After Save whole the timeline switches to the file just saved, so you keep cutting the new one instead of re-importing; the default name no longer stacks a second _cut |
 | v3.16 | Real bug fixed: the temporary file was deleted before it was decoded, so Splice back came home and changed nothing (now decoded first, deleted after); added Undo last splice; the timeline is cached before each trip to the processor so a kill no longer loses edits |
 | v3.15 | Clip editor gains Send the whole clip to the processor: no cut needed, the entire timeline (already-spliced edits included) goes to the processor and Splice back replaces the whole thing, still no file; the Save whole dialog also offers Processor first |
-| v3.14 | Clip added in the processor's top bar next to Bytes: a timeline with handles at both ends, the selected span handed to the processor on its own; the processor's button reads Splice back instead of Download \u2014 no separate file, the old span is deleted and the edited piece dropped in, later material shifting along; the source file is untouched and Save whole writes the WAV |
+| v3.14 | Clip added in the processor's top bar next to Bytes: a timeline with handles at both ends, the selected span handed to the processor on its own; the processor's button reads Splice back instead of Download — no separate file, the old span is deleted and the edited piece dropped in, later material shifting along; the source file is untouched and Save whole writes the WAV |
 | v3.13 | The import list now lists videos and audio together with a chip row above it: All / Video / Long video ≤5 min / Short video / Few-second video / Audio / Long audio ≤5 min / Short audio / Few-second audio; the list hands out 20 rows at a time and the next 20 follow as you scroll, never repeating |
 | v3.12 | The Blast page now starts completely off (gain 0 dB, drive 1x, 16-bit, comb feedback 0, all others 0), so it cannot alter a sound you never touched, plus an All off button that resets the whole stage in one tap |
 | v3.11 | The Blast section moved into the processor as page 19, sitting after the other eighteen as the final stage; its 18 parameters and 12 presets now run through the same preview and export chain, and the separate entry is gone |
