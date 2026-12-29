@@ -4,7 +4,7 @@ I built this thing myself. The idea was simple: your phone already has a microph
 
 The code is hand-written, no third-party audio framework, no cloud service. If you don't believe me, the source is in this repository.
 
-- Version: v3.16 (versionCode 37)
+- Version: v3.17 (versionCode 38)
 - Package: `com.gaisound.voicefx`
 - Requires: Android 7.0+
 - Language: follows the system, Chinese / English only (hard-coded strings, no translation API)
@@ -262,7 +262,11 @@ Before every trip to the processor the current timeline is quietly written to ca
 
 It is never touched. The edit lives in memory and is gone when the app closes, deliberately, so you can try things without risk.
 
-Save whole in the top right writes it out: WAV at the original sample rate, into the work folder, a number appended if the name exists, source never overwritten. Leave with unsaved edits and it asks first (save / leave without saving / back to editing).
+Save whole in the top right writes it out: WAV at the original sample rate, into the work folder, a number appended if the name exists, source never overwritten.
+
+**No re-import after saving.** The moment it is written, the timeline switches to the file you just saved \u2014 name, edits and waveform all move over, and the edit counter resets because those edits are now the file itself. Keep dragging to carry on with the new file; the older one stays in the work folder if you want it back.
+
+Leave with unsaved edits and it asks first (save / leave without saving / back to editing).
 
 ---
 
@@ -354,6 +358,7 @@ Tap Reset in the top bar, or apply a gentler preset. The original file was never
 | v3.1 | **Volume 0–200%** (0 = silence, 200 = brick wall); each of the 18 pages is sub-grouped with jump chips; a **nine-screen tutorial** that auto-plays on first run, can be skipped, replayed anytime, with three hands-on steps |
 | v3.2 | **Two import lines**: the audio button lists audio only, the video button lists video only (photos excluded); the **tutorial grew to sixteen screens**, walking through every screen |
 | v3.3 | **Built-in file browser**: Recent (camera/movies/downloads/WeChat/QQ/Kuaishou), Folder (from the root down, `Android/data` included), search, and the system picker as fallback — no longer dependent on that two-item list |
+| v3.17 | After Save whole the timeline switches to the file just saved, so you keep cutting the new one instead of re-importing; the default name no longer stacks a second _cut |
 | v3.16 | Real bug fixed: the temporary file was deleted before it was decoded, so Splice back came home and changed nothing (now decoded first, deleted after); added Undo last splice; the timeline is cached before each trip to the processor so a kill no longer loses edits |
 | v3.15 | Clip editor gains Send the whole clip to the processor: no cut needed, the entire timeline (already-spliced edits included) goes to the processor and Splice back replaces the whole thing, still no file; the Save whole dialog also offers Processor first |
 | v3.14 | Clip added in the processor's top bar next to Bytes: a timeline with handles at both ends, the selected span handed to the processor on its own; the processor's button reads Splice back instead of Download \u2014 no separate file, the old span is deleted and the edited piece dropped in, later material shifting along; the source file is untouched and Save whole writes the WAV |
