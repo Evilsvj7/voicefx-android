@@ -4,7 +4,7 @@ I built this thing myself. The idea was simple: your phone already has a microph
 
 The code is hand-written, no third-party audio framework, no cloud service. If you don't believe me, the source is in this repository.
 
-- Version: v3.19 (versionCode 40)
+- Version: v3.20 (versionCode 41)
 - Package: `com.gaisound.voicefx`
 - Requires: Android 7.0+
 - Language: follows the system, Chinese / English only (hard-coded strings, no translation API)
@@ -256,8 +256,8 @@ The Save whole dialog also offers Back to the processor, so tapping it by accide
 
 The Vocals only button under the timeline does not touch the parameters: it runs the selected span through a **vocal separation model** — the voice stays, music, drums, bass and room noise get pushed down.
 
-- First tap downloads the model: about 63 MB, UVR's MDX-Net vocal model, trained by other people, not something we assembled. It lands in `work folder/model/uvr_vocals.onnx` and is reused every time after that; delete it and the next tap fetches it again.
-- While downloading or separating, tapping the overlay cancels and leaves the timeline alone.
+- The model ships inside the APK: about 64 MB, UVR's MDX-Net vocal model, trained by other people, not something we assembled. The first tap unpacks it to `work folder/model/uvr_vocals.onnx` (a dozen seconds, **no network**), and it is reused afterwards; delete it to reclaim space and the next tap unpacks it again.
+- While unpacking or separating, tapping the overlay cancels and leaves the timeline alone.
 - It only eats the **selected span** (at least one second) and the result drops into the timeline like Splice back does, no extra file; undo with Undo last splice.
 - It is slow. No GPU on a phone: tens of seconds for a ten-second span, minutes for a minute. Cut shorter pieces when in a hurry.
 
@@ -369,6 +369,7 @@ Tap Reset in the top bar, or apply a gentler preset. The original file was never
 | v3.1 | **Volume 0–200%** (0 = silence, 200 = brick wall); each of the 18 pages is sub-grouped with jump chips; a **nine-screen tutorial** that auto-plays on first run, can be skipped, replayed anytime, with three hands-on steps |
 | v3.2 | **Two import lines**: the audio button lists audio only, the video button lists video only (photos excluded); the **tutorial grew to sixteen screens**, walking through every screen |
 | v3.3 | **Built-in file browser**: Recent (camera/movies/downloads/WeChat/QQ/Kuaishou), Folder (from the root down, `Android/data` included), search, and the system picker as fallback — no longer dependent on that two-item list |
+| v3.20 | The model now ships inside the APK (a 78 MB package carrying that 64 MB model); the first tap unpacks it into the work folder, no network, no download. The old GitHub download simply could not connect on many phones, so it is gone |
 | v3.19 | Clip editor gains Vocals only (strip the background): first use downloads a 63 MB UVR vocal model into the work folder, then it is reused; only the selected span is processed, the result lands back in the timeline and can be undone, tapping the overlay cancels. onnxruntime (arm64 / armv7) now ships inside the APK, which is why it grew from 0.3 MB to 11 MB |
 | v3.18 | Download is back in clip mode (preview / Download / Splice back side by side): Download writes a normal file with the usual format, sample rate, channels and folder; Splice back is the one that swaps the span in without a file |
 | v3.17 | After Save whole the timeline switches to the file just saved, so you keep cutting the new one instead of re-importing; the default name no longer stacks a second _cut |
