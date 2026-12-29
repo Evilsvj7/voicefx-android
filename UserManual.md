@@ -4,7 +4,7 @@ I built this thing myself. The idea was simple: your phone already has a microph
 
 The code is hand-written, no third-party audio framework, no cloud service. If you don't believe me, the source is in this repository.
 
-- Version: v3.15 (versionCode 36)
+- Version: v3.16 (versionCode 37)
 - Package: `com.gaisound.voicefx`
 - Requires: Android 7.0+
 - Language: follows the system, Chinese / English only (hard-coded strings, no translation API)
@@ -246,9 +246,17 @@ So "cut the swear word out of the middle", "swap a line for the mangled version"
 
 **Want the whole clip through the processor too?**
 
-No file needed first. Under the big Edit this selection button there is Send the whole clip to the processor: the entire timeline \u2014 including anything already spliced back \u2014 is packed off to the processor with all 112 parameters, 23 presets and the Blast page. Tap Splice back there and the whole timeline becomes the processed version, again with no file, no format or name prompt.
+No file needed first: tap Select all, then Edit this selection. The entire timeline \u2014 including anything already spliced back \u2014 goes to the processor with all 112 parameters, 23 presets and the Blast page; tap Splice back and the whole timeline is the processed version, still no file and no format or name prompt.
 
-The Save whole dialog also offers Processor first, so tapping it by accident does not force a save.
+The Save whole dialog also offers Back to the processor, so tapping it by accident does not force a save.
+
+**Spliced the wrong thing?**
+
+Undo last splice sits under the timeline and puts back exactly what was replaced (most recent one only).
+
+**Killed mid-edit?**
+
+Before every trip to the processor the current timeline is quietly written to cache. If the system reopens the app while you are away, the timeline picks that copy back up (splices included) and says so. Saving to a file, or choosing Leave without saving, clears it.
 
 **What about the source file**
 
@@ -346,6 +354,7 @@ Tap Reset in the top bar, or apply a gentler preset. The original file was never
 | v3.1 | **Volume 0–200%** (0 = silence, 200 = brick wall); each of the 18 pages is sub-grouped with jump chips; a **nine-screen tutorial** that auto-plays on first run, can be skipped, replayed anytime, with three hands-on steps |
 | v3.2 | **Two import lines**: the audio button lists audio only, the video button lists video only (photos excluded); the **tutorial grew to sixteen screens**, walking through every screen |
 | v3.3 | **Built-in file browser**: Recent (camera/movies/downloads/WeChat/QQ/Kuaishou), Folder (from the root down, `Android/data` included), search, and the system picker as fallback — no longer dependent on that two-item list |
+| v3.16 | Real bug fixed: the temporary file was deleted before it was decoded, so Splice back came home and changed nothing (now decoded first, deleted after); added Undo last splice; the timeline is cached before each trip to the processor so a kill no longer loses edits |
 | v3.15 | Clip editor gains Send the whole clip to the processor: no cut needed, the entire timeline (already-spliced edits included) goes to the processor and Splice back replaces the whole thing, still no file; the Save whole dialog also offers Processor first |
 | v3.14 | Clip added in the processor's top bar next to Bytes: a timeline with handles at both ends, the selected span handed to the processor on its own; the processor's button reads Splice back instead of Download \u2014 no separate file, the old span is deleted and the edited piece dropped in, later material shifting along; the source file is untouched and Save whole writes the WAV |
 | v3.13 | The import list now lists videos and audio together with a chip row above it: All / Video / Long video ≤5 min / Short video / Few-second video / Audio / Long audio ≤5 min / Short audio / Few-second audio; the list hands out 20 rows at a time and the next 20 follow as you scroll, never repeating |
