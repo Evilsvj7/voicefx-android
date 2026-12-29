@@ -4,7 +4,7 @@ I built this thing myself. The idea was simple: your phone already has a microph
 
 The code is hand-written, no third-party audio framework, no cloud service. If you don't believe me, the source is in this repository.
 
-- Version: v3.20 (versionCode 41)
+- Version: v3.21 (versionCode 42)
 - Package: `com.gaisound.voicefx`
 - Requires: Android 7.0+
 - Language: follows the system, Chinese / English only (hard-coded strings, no translation API)
@@ -156,6 +156,17 @@ Six export formats: WAV 16bit / 24bit / 32bit float / 8bit, raw PCM, M4A. Seven 
 
 ---
 
+**Subtitles: read along while it plays (v3.21)**
+
+Under the Algorithm card there is a **Subtitles** block now. It is not an effect and it never gets exported; it just gives your ears a pair of eyes: the stretch is listened to once and turned into Chinese, then the lines follow playback.
+
+- **Speech to text**, top right of that block, is the switch. Nothing happens until you tap it; until then you see an empty box with a hint in it.
+- The first tap unpacks the **listening model**: a 44 MB Chinese model (Vosk's vosk-model-small-cn-0.22, trained by other people). Like the vocal model it ships inside the APK and unpacks to `work folder/model/listening` in under a minute, **no network**. It is small on purpose: a bigger model would not fit the repo upload and would eat your storage.
+- Then it listens. The overlay shows how far along it is and a tap cancels; the box shows the sentence the model is still chewing on, so it never looks frozen.
+- When it finishes the box holds the lines themselves: whichever line is being spoken is the one on screen, with `Line 3 of 28 · 00:12 - 00:15` underneath. In the gaps the previous line stays, dimmed, instead of blanking out.
+- Changed the speed? Speed is a uniform stretch, so the lines are shifted by the same ratio and stay on the voice. If you stacked slicing or looping on top, tap Speech to text again and it re-syncs.
+- It only listens. It does not change the audio and never enters an export, and this version cannot write a subtitle file.
+
 ## 6. The Blast page: the processor's last page, not another app (fixed in v3.11)
 
 It used to be a separate screen with its own entry, which was a mistake. It is now page 19 of the processor, after all eighteen pages, the final stage of the chain. No separate entry, no separate screen.
@@ -260,6 +271,15 @@ The Vocals only button under the timeline does not touch the parameters: it runs
 - While unpacking or separating, tapping the overlay cancels and leaves the timeline alone.
 - It only eats the **selected span** (at least one second) and the result drops into the timeline like Splice back does, no extra file; undo with Undo last splice.
 - It is slow. No GPU on a phone: tens of seconds for a ten-second span, minutes for a minute. Cut shorter pieces when in a hurry.
+- While it works, a **status line** sits right there (small text under the button, and again inside the overlay) saying what is happening and which step it is on:
+  - "Loading the whole model into memory first (spinning up an onnxruntime session)"
+  - "Dropping this stretch to 44.1k - the model only takes 44.1k"
+  - "Cutting the spectrogram: 6144-point window, hop 1024 - part 2/9"
+  - "The model is computing part 2/9: [1,4,3072,256] float32 in, same shape out"
+  - "Turning the spectrogram back into a waveform (iSTFT 6144, conjugate half restored) - part 2/9"
+  - "Stitching the whole thing back: blocks overlap by 1.5 s and get weight-blended - block 2/3"
+
+  So it is not a black box spinning: the 4x3072x256 input, how many parts it was cut into and which part is being computed are all on screen. Raw bytes are not shown (they would be noise), but those steps are reported in the order the code actually takes them. When it finishes the last line becomes "Done: vocals kept, background pushed down, spliced back into the timeline".
 
 **Spliced the wrong thing?**
 
@@ -369,6 +389,7 @@ Tap Reset in the top bar, or apply a gentler preset. The original file was never
 | v3.1 | **Volume 0–200%** (0 = silence, 200 = brick wall); each of the 18 pages is sub-grouped with jump chips; a **nine-screen tutorial** that auto-plays on first run, can be skipped, replayed anytime, with three hands-on steps |
 | v3.2 | **Two import lines**: the audio button lists audio only, the video button lists video only (photos excluded); the **tutorial grew to sixteen screens**, walking through every screen |
 | v3.3 | **Built-in file browser**: Recent (camera/movies/downloads/WeChat/QQ/Kuaishou), Folder (from the root down, `Android/data` included), search, and the system picker as fallback — no longer dependent on that two-item list |
+| v3.21 | A Subtitles block under the Algorithm card on the processor: tap Speech to text, the stretch is turned into Chinese and the lines follow playback, speed changes shift them proportionally, nothing goes into an export. The first tap unpacks a 44 MB Chinese listening model (Vosk small, inside the APK, no network). Vocal separation and model unpacking now also show a live status line: what it is doing, which step, which slice it is on |
 | v3.20 | The model now ships inside the APK (a 78 MB package carrying that 64 MB model); the first tap unpacks it into the work folder, no network, no download. The old GitHub download simply could not connect on many phones, so it is gone |
 | v3.19 | Clip editor gains Vocals only (strip the background): first use downloads a 63 MB UVR vocal model into the work folder, then it is reused; only the selected span is processed, the result lands back in the timeline and can be undone, tapping the overlay cancels. onnxruntime (arm64 / armv7) now ships inside the APK, which is why it grew from 0.3 MB to 11 MB |
 | v3.18 | Download is back in clip mode (preview / Download / Splice back side by side): Download writes a normal file with the usual format, sample rate, channels and folder; Splice back is the one that swaps the span in without a file |
@@ -391,12 +412,18 @@ Tap Reset in the top bar, or apply a gentler preset. The original file was never
 
 ## 14. What's in this version, and what the app does overall
 
-**v2.8 does one thing: it lets video in.** Imports used to match audio extensions only, so `.mp4` `.mov` `.mkv` `.avi` `.3gp` `.webm` `.flv` — the videos everyone actually has — were all turned away. That lock was too tight. Now it's open: drop a video in, the system decoder pulls the audio track out as plain sound, the picture is discarded, at most 5 minutes are read, and the processor opens by itself once it's done, telling you how much was taken. The original video is never touched.
+**v3.21 does two things.** One is **Subtitles**: a block under the Algorithm card on the processor, where Speech to text turns the stretch into Chinese using a 44 MB model that ships inside the APK (first tap unpacks it into the work folder, no network); the lines follow playback, shift proportionally when you change speed, and never enter an export. Two is the **status line**: while vocal separation or model unpacking runs, small text above and inside the overlay says what is happening, which step it is on and which slice is being computed (6144-point window, 3072 bins x 256 frames, part N into the model) instead of an anonymous spinner.
+
+The package therefore grew to about 128 MB: 64 MB vocal model + 44 MB listening model + the inference and Vosk libraries for both ABIs. It is not code bloat; the models are simply that size. The source zip is still a few hundred KB.
+
+**Before that, v2.8** let video in. Imports used to match audio extensions only, so `.mp4` `.mov` `.mkv` `.avi` `.3gp` `.webm` `.flv` — the videos everyone actually has — were all turned away. That lock was too tight. Now it's open: drop a video in, the system decoder pulls the audio track out as plain sound, the picture is discarded, at most 5 minutes are read, and the processor opens by itself once it's done, telling you how much was taken. The original video is never touched.
 
 **The whole app, one line each:**
 
 - **Record**: up to 5 minutes, straight into the processor when you stop.
 - **Import**: audio and video (v2.8); video yields its audio track only, 5-minute cap; no type filter in the picker, and MT Manager / the gallery can push files in via Open with / Share (v2.9).
+- **Vocals only**: pick a span in the clip editor and run it through UVR's MDX-Net vocal model - voice kept, background pushed down, result spliced back into the timeline (since v3.19); the model ships inside the APK and unpacks on first use (v3.20).
+- **Subtitles**: the processor listens to the stretch and shows Chinese lines that follow playback; for watching only, never exported (v3.21).
 - **Processor**: 112 parameters across 18 pages, sub-grouped with jump chips, 23 presets, a "torture level" master slider, random roll, live preview with a seek bar (drag anywhere, v3.0); volume 0–200%, silence to brick wall (v3.1).
 - **Tutorial**: sixteen screens, auto-plays on first launch, skippable, replayable, with three hands-on steps (v3.2).
 - **Split import**: separate audio and video buttons, each listing only its own type (v3.2).
@@ -414,4 +441,6 @@ Tap Reset in the top bar, or apply a gentler preset. The original file was never
 ## 15. License
 
 The source is public: change it, build it, share it with friends.
+
+Third-party pieces: UVR's MDX-Net vocal model (published by the Ultimate Vocal Remover project), onnxruntime (MIT), Vosk and vosk-model-small-cn-0.22 (Apache-2.0), JNA (Apache-2.0 / LGPL). All listed in `模型与构建.md` inside the source zip.
 **One rule: the package name `com.gaisound.voicefx` must not be changed.** Details in `说明.md`.
