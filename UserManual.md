@@ -4,7 +4,7 @@ I built this thing myself. The idea was simple: your phone already has a microph
 
 The code is hand-written, no third-party audio framework, no cloud service. If you don't believe me, the source is in this repository.
 
-- Version: v3.14 (versionCode 35)
+- Version: v3.15 (versionCode 36)
 - Package: `com.gaisound.voicefx`
 - Requires: Android 7.0+
 - Language: follows the system, Chinese / English only (hard-coded strings, no translation API)
@@ -244,6 +244,12 @@ The bottom-right button is labelled **Splice back**, not Download:
 
 So "cut the swear word out of the middle", "swap a line for the mangled version", "remove three seconds of coughing" are all the same move: select, edit, splice back.
 
+**Want the whole clip through the processor too?**
+
+No file needed first. Under the big Edit this selection button there is Send the whole clip to the processor: the entire timeline \u2014 including anything already spliced back \u2014 is packed off to the processor with all 112 parameters, 23 presets and the Blast page. Tap Splice back there and the whole timeline becomes the processed version, again with no file, no format or name prompt.
+
+The Save whole dialog also offers Processor first, so tapping it by accident does not force a save.
+
 **What about the source file**
 
 It is never touched. The edit lives in memory and is gone when the app closes, deliberately, so you can try things without risk.
@@ -340,6 +346,7 @@ Tap Reset in the top bar, or apply a gentler preset. The original file was never
 | v3.1 | **Volume 0–200%** (0 = silence, 200 = brick wall); each of the 18 pages is sub-grouped with jump chips; a **nine-screen tutorial** that auto-plays on first run, can be skipped, replayed anytime, with three hands-on steps |
 | v3.2 | **Two import lines**: the audio button lists audio only, the video button lists video only (photos excluded); the **tutorial grew to sixteen screens**, walking through every screen |
 | v3.3 | **Built-in file browser**: Recent (camera/movies/downloads/WeChat/QQ/Kuaishou), Folder (from the root down, `Android/data` included), search, and the system picker as fallback — no longer dependent on that two-item list |
+| v3.15 | Clip editor gains Send the whole clip to the processor: no cut needed, the entire timeline (already-spliced edits included) goes to the processor and Splice back replaces the whole thing, still no file; the Save whole dialog also offers Processor first |
 | v3.14 | Clip added in the processor's top bar next to Bytes: a timeline with handles at both ends, the selected span handed to the processor on its own; the processor's button reads Splice back instead of Download \u2014 no separate file, the old span is deleted and the edited piece dropped in, later material shifting along; the source file is untouched and Save whole writes the WAV |
 | v3.13 | The import list now lists videos and audio together with a chip row above it: All / Video / Long video ≤5 min / Short video / Few-second video / Audio / Long audio ≤5 min / Short audio / Few-second audio; the list hands out 20 rows at a time and the next 20 follow as you scroll, never repeating |
 | v3.12 | The Blast page now starts completely off (gain 0 dB, drive 1x, 16-bit, comb feedback 0, all others 0), so it cannot alter a sound you never touched, plus an All off button that resets the whole stage in one tap |
