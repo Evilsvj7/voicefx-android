@@ -1,5 +1,10 @@
 # VoiceFX · User Manual
 
+> **End of development (2026-12-29)**: this app stops at **v3.22** and will not be updated again.
+> v3.22 closed out the three subtitle bugs (text flicking between white and grey, lines vanishing after a few seconds, old lines being reused after a parameter change), so this build is usable and complete: record / import audio or video / the full processing bench / clip bench / vocal separation / subtitles following playback / export.
+> No more bug fixes and no more features. If you want to keep tinkering, the source zip and `模型与构建.md` are in the repository - the toolchain is just JDK 17, Android SDK 34 and the two model files, and the steps are written out in detail.
+> What comes next is a different app, not this one.
+
 I built this thing myself. The idea was simple: your phone already has a microphone, a decoder and plenty of horsepower — so why does changing your voice still require uploading it to somebody's server and paying for a subscription? So this app never touches the network. Your recordings, the videos you import, the files it writes — all of it stays on your phone.
 
 The code is hand-written, no third-party audio framework, no cloud service. If you don't believe me, the source is in this repository.
