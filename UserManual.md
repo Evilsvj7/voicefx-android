@@ -3,7 +3,7 @@
 > **Update note (from 2026-12-29)**: this app stops at its major versions - it is **not fully retired**.
 > No more big versions after **v3.22**: no new features get piled on. **Small bugs still get fixed** though - tell me what broke or what feels awkward and I will fix it, and a build goes out as usual.
 > v3.22 closed out the three subtitle bugs (text flicking between white and grey, lines vanishing after a few seconds, old lines being reused after a parameter change), so this build is usable and complete: record / import audio or video / the full processing bench / clip bench / vocal separation / subtitles following playback / export.
-> If you want to keep tinkering, the source zip and `模型与构建.md` are in the repository - the toolchain is just JDK 17, Android SDK 34 and the two model files, and the steps are written out in detail.
+> If you want to keep tinkering, the source zip is in the repository, and the model list plus rebuild steps are in the last section of this manual - the toolchain is just JDK 17, Android SDK 34 and the two model files.
 
 I built this thing myself. The idea was simple: your phone already has a microphone, a decoder and plenty of horsepower — so why does changing your voice still require uploading it to somebody's server and paying for a subscription? So this app never touches the network. Your recordings, the videos you import, the files it writes — all of it stays on your phone.
 
@@ -446,9 +446,38 @@ The package therefore grew to about 128 MB: 64 MB vocal model + 44 MB listening 
 
 ---
 
+## Appendix: the two models, and rebuilding
+
+For anyone rebuilding this; ordinary use does not need it.
+
+**Why the APK is 128 MB while the source is a few hundred KB**: the zip holds code only (31 java files, ~17k lines); the bulk of the APK is two sets of models plus the libraries that run them, and neither the models nor the libraries are in the zip.
+
+| Item | Size | What it is | Where from |
+| --- | --- | --- | --- |
+| `assets/uvr_vocals.onnx` | 66,762,490 B | UVR MDX-Net vocal separation model | `https://github.com/TRvlvr/model_repo/releases/download/all_public_uvr_models/UVR-MDX-NET-Voc_FT.onnx`, SHA-256 `534b2070fcc7df514b13ef660dc8cbb328679c2374d04354a5c42bb14ecce111` |
+| `assets/stt_cn.zip` | 43,853,965 B (66 MB unpacked) | Chinese speech model `vosk-model-small-cn-0.22`, repacked without `__MACOSX` / `.DS_Store` | official `https://alphacephei.com/vosk/models/vosk-model-small-cn-0.22.zip` |
+| `lib/*/libonnxruntime.so` | 16,033,728 / 10,736,812 B | inference engine for the vocal model (arm64 / armv7) | onnxruntime-android 1.17.0 (MIT) |
+| `lib/*/libvosk.so` | 10,042,800 / 8,985,628 B | recognition library for the speech model | vosk-android 0.3.75 (Apache-2.0) |
+| `lib/*/libjnidispatch.so` | 168,176 / 122,296 B | Vosk's JNI bridge (JNA) | jna 5.13.0 (Apache-2.0 / LGPL) |
+| `classes.dex` | 761,984 B | our own code plus the vosk / jna Java layer | source zip |
+
+How the vocal model is used (as UVR's mdx_separator does): n_fft 6144, hop 1024, 3072 bins, 256 frames per block, 25% overlap between blocks, 3072 samples trimmed at both ends, input and output `[1, 4, 3072, 256]`, 44.1 kHz only. Speech model: unpacked to `work folder/模型/听写/` (checks `conf/model.conf` and `am/final.mdl`), 16 kHz, split by 0.45 s pauses / 6.5 s per line / 26 characters.
+
+**Rebuilding** (no Android Studio, no gradle dependency chain - javac + d8 + zipalign + apksigner by hand):
+
+1. Install JDK 17 and `android-sdk` (build-tools 34.0.0, platforms/android-34).
+2. Put the two models anywhere and point at them: `export VOICEFX_MODEL=/path/to/UVR-MDX-NET-Voc_FT.onnx`, `export VOICEFX_STT=/path/to/stt_cn.zip` (`build.sh` exits if either is missing).
+3. Libraries: onnxruntime `classes.jar` and `jni/<abi>/*.so`; vosk `classes.jar` plus `jni/<abi>/libvosk.so`; JNA `classes.jar` plus `libjnidispatch.so`. JNA **must be 5.13.0** - 5.18.1's jar makes d8 8.2.2 throw an NPE, and the API is identical.
+4. `bash build.sh` produces `修改声音.apk`.
+5. `--version-code` / `--version-name` in the `aapt2 link` line must match `versionCode` / `versionName` in `app/build.gradle`.
+
+Two traps: no Java lambdas in the source (`->` - d8 complains about metafactory, use anonymous inner classes); `./gradlew` compile checks do not work on this hand-rolled chain, treat `build.sh` as the source of truth.
+
+---
+
 ## 15. License
 
 The source is public: change it, build it, share it with friends.
 
-Third-party pieces: UVR's MDX-Net vocal model (published by the Ultimate Vocal Remover project), onnxruntime (MIT), Vosk and vosk-model-small-cn-0.22 (Apache-2.0), JNA (Apache-2.0 / LGPL). All listed in `模型与构建.md` inside the source zip.
+Third-party pieces: UVR's MDX-Net vocal model (published by the Ultimate Vocal Remover project), onnxruntime (MIT), Vosk and vosk-model-small-cn-0.22 (Apache-2.0), JNA (Apache-2.0 / LGPL). Versions and download links are in the "Two models and rebuilding" section above.
 **One rule: the package name `com.gaisound.voicefx` must not be changed.** Details in `说明.md`.
