@@ -1,7 +1,7 @@
 # VoiceFX · User Manual
 
 > **Where this stands (as of 2026-12-29):** the app stops here at its major versions — it is **not abandoned**.
-> Nothing new gets added after **v3.22**. **Small bugs do still get fixed**: tell me what broke or what feels wrong and I will patch it and ship a build the usual way.
+> Nothing new gets added after **v3.22**, with one exception worth knowing about: **v3.23** is the same app with the two models pulled out of the package. The APK dropped from 128 MB to 17.9 MB, which is small enough to sit in the repository instead of behind a link that expires. The price is that Vocals only and Subtitles need you to drop the model files in yourself once - see "2b" below. **Small bugs do still get fixed**: tell me what broke or what feels wrong and I will patch it and ship a build the usual way.
 > v3.22 was the last feature build, and it cleared out the three subtitle problems (text flashing between white and grey, lines disappearing after a few seconds, stale lines surviving a parameter change), so what you get is a finished, working app: record or import audio and video, the full processing bench, the clip bench, vocal isolation, subtitles that follow playback, export.
 > If you want to keep poking at it, the source zip is in the repository, and the models and rebuild steps are written up in the last section of this manual. The toolchain is nothing exotic: JDK 17, Android SDK 34, and the two model files.
 
@@ -9,7 +9,8 @@ I wrote this by hand. The whole premise was a bit of a grumble: your phone alrea
 
 No third-party audio framework, no cloud back end. If that sounds like a claim, the source is right there in the repository.
 
-- Version: v3.22 (versionCode 43)
+- Version: v3.23 (versionCode 44, 17.9 MB APK)
+- The two models no longer travel inside the package: drop them into the model folder once, per "2b"
 - Package: `com.gaisound.voicefx`
 - Runs on: Android 7.0 and up
 - Language: follows the system — Chinese or English (strings are hard-coded, there is no translation service involved)
@@ -40,6 +41,23 @@ The processor reshapes something that still sounds like a voice. The byte worksh
 Not in the mood to record? Skip ahead — the next section is for people who already have a file on the phone.
 
 ---
+
+## 2b. The two models are yours to drop in (since v3.23)
+
+From this version the two models stay out of the APK. That is what took the package from 128 MB down to 17.9 MB, which is what makes it small enough to live in the repository. The trade: Vocals only and Subtitles each need a model file in place the first time you use them. Put it there once and it keeps working.
+
+Both go into a `model` folder inside the work folder (default `/Internal storage/修改声音/模型` on a Chinese system, `/Internal storage/VoiceFX/model` on an English one - the app's dialog prints the exact path for you):
+
+| What it is for | What to drop in | Size | Where it comes from |
+| --- | --- | --- | --- |
+| Vocals only (strip the background) | `uvr_vocals.onnx`, or the name it arrives with, `UVR-MDX-NET-Voc_FT.onnx` | 63.7 MB | `UVR-MDX-NET-Voc_FT.onnx` from UVR's model repository |
+| Subtitles (speech to text) | `stt_cn.zip`, or the official `vosk-model-small-cn-0.22.zip`, or that zip's unzipped `vosk-model-small-cn-0.22` folder | 41.8 MB (66 MB unzipped) | Vosk's official `vosk-model-small-cn-0.22.zip` |
+
+- No renaming needed. Tap Vocals only or Speech to text and it looks for it, renaming whatever it finds if the name is off.
+- If it can't find it, it says so plainly: the dialog prints the folder it wants, full path included. Drop the file in, tap "I've put it there", and it works on the spot - no restart, no reinstall.
+- The file has to be complete: under 40 MB for the vocal model and under 30 MB for the speech zip both count as missing.
+- To check a download: the vocal model's SHA-256 is `534b2070fcc7df514b13ef660dc8cbb328679c2374d04354a5c42bb14ecce111`.
+- With both in place, the app still never touches the network.
 
 ## 3. The tutorial: nineteen screens, one idea each (rewritten in v3.8, clip screen added in v3.14)
 
@@ -166,7 +184,7 @@ Export comes in six formats: WAV 16-bit / 24-bit / 32-bit float / 8-bit, raw PCM
 There's a **Subtitles** block under the Algorithm card. It is not an effect and it never ends up in an export — it just gives your ears a pair of eyes: the stretch gets listened to once and turned into Chinese, and then the lines follow playback.
 
 - **Speech to text**, top right of that block, is the switch. Nothing happens until you tap it; before that you see an empty box with a hint in it.
-- The first tap unpacks the **listening model**: a 44 MB Chinese model (Vosk's `vosk-model-small-cn-0.22`, trained by other people). Like the vocal model it ships inside the APK and unpacks to `work folder/model/listening` in under a minute, **with no network**. It is small deliberately — a bigger model wouldn't fit through the repository upload limit and would eat your storage.
+- The first tap unpacks the **listening model**: a 41.8 MB Chinese model (Vosk's `vosk-model-small-cn-0.22`, trained by other people). Since v3.23 it no longer ships inside the APK - drop the zip into the model folder as described in "2b", and tapping Speech to text unpacks it to `work folder/model/listening` in under a minute, **with no network**. It is small deliberately — a bigger model wouldn't fit through the repository upload limit and would eat your storage.
 - Then it listens. The overlay shows how far along it is, and tapping cancels. The box shows the sentence it is still chewing on, so it never looks frozen.
 - When it finishes, the box holds the lines: the one currently being spoken is the one on screen, with `Line 3 of 28 · 00:12 - 00:15` underneath. In the gaps the previous line stays put, dimmed, rather than blanking out.
 - What it listens to is **the take your current settings produce**, not the raw source. Tap Speech to text after changing settings and it first renders the take with those settings, then listens to that. Destroyed beyond recognition, reversed, sped up, sliced — it hears that version; and if there's nothing left to hear, it says so instead of recycling the old lines.
@@ -274,7 +292,7 @@ The Save whole dialog also offers Back to the processor, so hitting it by accide
 
 The Vocals only button under the timeline doesn't touch the parameters: it runs the selected span through a **vocal separation model**, so the voice stays and the music, drums, bass and room noise get pushed down.
 
-- The model ships inside the APK: about 64 MB, UVR's MDX-Net vocal model, trained by other people — not something I assembled. The first tap unpacks it to `work folder/model/uvr_vocals.onnx` (a dozen seconds, **no network**) and it's reused from then on; delete it to reclaim the space and the next tap unpacks it again.
+- The model is no longer inside the APK (since v3.23): 63.7 MB, UVR's MDX-Net vocal model, trained by other people - not something I assembled. Drop it into the model folder as described in "2b" and Vocals only uses it straight away, **no network**; delete it to reclaim the space and put it back when you want it again.
 - While it's unpacking or separating, tap the overlay to cancel, and the timeline is left alone.
 - It only eats the **selected span** (at least one second), and the result drops into the timeline the same way Splice back does — no extra file. Undo with Undo last splice.
 - It is slow. There's no GPU on a phone: tens of seconds for a ten-second span, minutes for a minute. Cut shorter pieces when you're in a hurry.
@@ -376,6 +394,9 @@ MP3 is a chain of frames with no single header to fix. For stability, export a 1
 **I destroyed it too hard.**
 Tap Reset in the top bar, or apply a gentler preset. The original file was never modified.
 
+**Vocals only says the model isn't in the package?**
+That's v3.23 for you: the models no longer ride along with the APK. Put `uvr_vocals.onnx` into the model folder (see "2b") and tap again. Same story for Subtitles, which wants `stt_cn.zip`.
+
 ---
 
 ## 13. Changelog
@@ -396,6 +417,7 @@ Tap Reset in the top bar, or apply a gentler preset. The original file was never
 | v3.1 | **volume 0–200%** (0 = silence, 200 = brick wall); each of the 18 pages sub-grouped with jump chips; a **nine-screen tutorial** that auto-plays on first run, skippable, replayable, with three hands-on steps |
 | v3.2 | **two separate import lists**: the audio button lists audio only, the video button lists video only (no pictures); the **tutorial grows to sixteen screens**, walking through every screen |
 | v3.3 | **built-in file browser**: Recent (camera / movies / downloads / WeChat / QQ / Kuaishou), Folder (from the root down, `Android/data` included), search, and the system picker as a fallback — no longer dependent on that two-item list |
+| v3.23 | slim package: the two models moved out of the APK (128 MB → 17.9 MB) so it fits in the repository; drop the model files into the `model` folder per "2b" before using Vocals only or Subtitles, and the app picks them up and says where it wants them if it can't find them |
 | v3.22 | three subtitle fixes on top of v3.21: (1) text flashed between white and grey — one colour now, gaps keep the previous line; (2) lines vanished after a few seconds — nothing clears on a gap any more; (3) the real one: it used to listen to the raw source, so after heavy destruction, reversing or speeding up it kept showing the previous take's lines. It now listens to the take the current settings produce, and any parameter change drops the old lines and asks for a re-listen |
 | v3.21 | a Subtitles block under the Algorithm card: tap Speech to text, the stretch is turned into Chinese and the lines follow playback, speed changes shift them proportionally, nothing enters an export. The first tap unpacks a 44 MB Chinese listening model (Vosk small, inside the APK, no network). Vocal separation and model unpacking now also show a live status line: what it's doing, which step, which slice it's on |
 | v3.20 | the model now ships inside the APK (a 78 MB package carrying that 64 MB model); the first tap unpacks it into the work folder, no network, no download. The old GitHub download simply couldn't connect on many phones, so it's gone |
@@ -420,9 +442,11 @@ Tap Reset in the top bar, or apply a gentler preset. The original file was never
 
 ## 14. What's in this build, and what the app does as a whole
 
-**v3.22 fixes last version's subtitles and keeps both of its new features.** One is **Subtitles**: a block under the Algorithm card, where Speech to text turns the stretch into Chinese using a 44 MB model that ships inside the APK (first tap unpacks it into the work folder, no network); the lines follow playback and never enter an export. v3.22 fixed three things there: text flashing between white and grey, lines vanishing after a few seconds, and old lines being reused after destroyed-to-death or reversed settings — it now listens to the take the current settings produce and drops the old lines the moment a parameter changes. Two is the **status line**: while vocal separation or model unpacking runs, small text above and inside the overlay says what's happening, which step it's on and which slice is being computed (6144-point window, 3072 bins × 256 frames, part N into the model), instead of an anonymous spinner.
+**v3.23 adds no features; it moves two models out of the package.** The APK went from 128 MB to 17.9 MB, which is finally small enough to live in the repository instead of behind a temporary link. The trade is that Vocals only and Subtitles need their model dropped into the `model` folder once (see "2b"); everything else is untouched.
 
-That's why the package is about 128 MB now: 64 MB vocal model + 44 MB listening model + the inference and Vosk libraries for both ABIs. It isn't code bloat — the models are simply that size. The source zip is still a few hundred KB.
+**v3.22 fixed the subtitles and kept both of its new features.** One is **Subtitles**: a block under the Algorithm card, where Speech to text turns the stretch into Chinese using a 44 MB model that ships inside the APK (first tap unpacks it into the work folder, no network); the lines follow playback and never enter an export. v3.22 fixed three things there: text flashing between white and grey, lines vanishing after a few seconds, and old lines being reused after destroyed-to-death or reversed settings — it now listens to the take the current settings produce and drops the old lines the moment a parameter changes. Two is the **status line**: while vocal separation or model unpacking runs, small text above and inside the overlay says what's happening, which step it's on and which slice is being computed (6144-point window, 3072 bins × 256 frames, part N into the model), instead of an anonymous spinner.
+
+The 128 MB figure above was when the models rode along: 64 MB vocal + 44 MB listening + the inference and Vosk libraries for both ABIs. Since v3.23 the package is 17.9 MB and the models are separate files; the source zip is still a few hundred KB.
 
 **Before that, v2.8** let video in. Imports used to match audio extensions only, so `.mp4` `.mov` `.mkv` `.avi` `.3gp` `.webm` `.flv` — the videos everyone actually has — were all turned away. That lock was too tight. Now it's open: drop a video in, the system decoder pulls the audio track out as plain sound, the picture is discarded, at most five minutes are read, and the processor opens by itself when it's done, telling you how much was taken. The original video is never touched.
 
@@ -430,7 +454,7 @@ That's why the package is about 128 MB now: 64 MB vocal model + 44 MB listening 
 
 - **Record**: up to five minutes, straight into the processor when you stop.
 - **Import**: audio and video (v2.8); video gives up its audio track only, five-minute cap; no type filter in the picker, and MT Manager or the gallery can push files in via Open with / Share (v2.9).
-- **Vocals only**: pick a span in the clip bench and run it through UVR's MDX-Net vocal model — voice kept, background pushed down, result spliced back into the timeline (since v3.19); the model ships inside the APK and unpacks on first use (v3.20).
+- **Vocals only**: pick a span in the clip bench and run it through UVR's MDX-Net vocal model — voice kept, background pushed down, result spliced back into the timeline (since v3.19); the model is a file you drop into the model folder yourself (v3.23).
 - **Subtitles**: the processor listens to the stretch and shows Chinese lines that follow playback; for reading along only, never exported (v3.21).
 - **Processor**: 112 parameters across 18 pages, sub-grouped with jump chips, 23 presets, a torture-level master slider, random roll, live preview with a seek bar (drag anywhere, v3.0); volume 0–200%, silence to brick wall (v3.1).
 - **Tutorial**: nineteen screens, auto-plays on first launch, skippable, replayable, with three hands-on steps (v3.2, clip screen added in v3.14).
@@ -450,12 +474,14 @@ That's why the package is about 128 MB now: 64 MB vocal model + 44 MB listening 
 
 For anyone rebuilding this. Normal use doesn't need any of it.
 
-**Why the APK is 128 MB when the source is a few hundred KB**: the zip holds code only (31 Java files, ~17k lines). The bulk of the APK is two sets of models plus the libraries that run them, and neither the models nor the libraries are in the zip.
+**17.9 MB or 128 MB, two shapes of package**: since v3.23 the default build is the slim one (17.9 MB) - code plus the two sets of inference libraries, with the models left out for the user to drop into the work folder's model directory. The old shape still works: point `build.sh` at the models and it packs them into `assets/`, giving you the self-contained 128 MB build again (the code keeps both paths: if the asset is there it unpacks it, if not it uses whatever the user put in place).
+
+The source zip holds code only (31 Java files, ~17k lines); neither the models nor the libraries are in it.
 
 | Item | Size | What it is | Where from |
 | --- | --- | --- | --- |
-| `assets/uvr_vocals.onnx` | 66,762,490 B | UVR MDX-Net vocal separation model | `https://github.com/TRvlvr/model_repo/releases/download/all_public_uvr_models/UVR-MDX-NET-Voc_FT.onnx`, SHA-256 `534b2070fcc7df514b13ef660dc8cbb328679c2374d04354a5c42bb14ecce111` |
-| `assets/stt_cn.zip` | 43,853,965 B (66 MB unpacked) | Chinese speech model `vosk-model-small-cn-0.22`, repacked without `__MACOSX` / `.DS_Store` | official `https://alphacephei.com/vosk/models/vosk-model-small-cn-0.22.zip` |
+| `assets/uvr_vocals.onnx` (slim build: absent; full build: present) | 66,762,490 B | UVR MDX-Net vocal separation model | `https://github.com/TRvlvr/model_repo/releases/download/all_public_uvr_models/UVR-MDX-NET-Voc_FT.onnx`, SHA-256 `534b2070fcc7df514b13ef660dc8cbb328679c2374d04354a5c42bb14ecce111` |
+| `assets/stt_cn.zip` (slim build: absent; full build: present) | 43,853,965 B (66 MB unpacked) | Chinese speech model `vosk-model-small-cn-0.22`, repacked without `__MACOSX` / `.DS_Store` | official `https://alphacephei.com/vosk/models/vosk-model-small-cn-0.22.zip` |
 | `lib/*/libonnxruntime.so` | 16,033,728 / 10,736,812 B | inference engine for the vocal model (arm64 / armv7) | onnxruntime-android 1.17.0 (MIT) |
 | `lib/*/libvosk.so` | 10,042,800 / 8,985,628 B | recognition library for the speech model | vosk-android 0.3.75 (Apache-2.0) |
 | `lib/*/libjnidispatch.so` | 168,176 / 122,296 B | Vosk's JNI bridge (JNA) | jna 5.13.0 (Apache-2.0 / LGPL) |
@@ -466,7 +492,7 @@ How the vocal model is driven (the same way UVR's `mdx_separator` does it): n_ff
 **Rebuilding** (no Android Studio and no gradle dependency chain — javac + d8 + zipalign + apksigner, by hand):
 
 1. Install JDK 17 and `android-sdk` (build-tools 34.0.0, platforms/android-34).
-2. Put the two models anywhere and point at them: `export VOICEFX_MODEL=/path/to/UVR-MDX-NET-Voc_FT.onnx`, `export VOICEFX_STT=/path/to/stt_cn.zip` (`build.sh` bails out if either is missing).
+2. For the full package, put the two models anywhere and point at them: `export VOICEFX_MODEL=/path/to/UVR-MDX-NET-Voc_FT.onnx`, `export VOICEFX_STT=/path/to/stt_cn.zip`. For the slim package (the default, 17.9 MB) run `VOICEFX_NO_MODELS=1 bash build.sh`, or just leave the variables unset - a missing model now means a slim build instead of an error.
 3. Libraries: onnxruntime `classes.jar` and `jni/<abi>/*.so`; vosk `classes.jar` plus `jni/<abi>/libvosk.so`; JNA `classes.jar` plus `libjnidispatch.so`. JNA **has to be 5.13.0** — 5.18.1's jar makes d8 8.2.2 throw an NPE, and the API is identical.
 4. `bash build.sh` produces `修改声音.apk`.
 5. `--version-code` / `--version-name` on the `aapt2 link` line must match `versionCode` / `versionName` in `app/build.gradle`.
